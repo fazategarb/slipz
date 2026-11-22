@@ -5,10 +5,11 @@ import { laporanApi } from '../../api/laporan.api';
 import { personelApi } from '../../api/personel.api';
 import { SlipGajiPrint } from '../../components/print/SlipGajiPrint';
 import { SlipTunkinPrint } from '../../components/print/SlipTunkinPrint';
+import { SlipGabunganPrint } from '../../components/print/SlipGabunganPrint';
 import { Printer } from 'lucide-react';
 
 export const CetakSlip: React.FC = () => {
-  const [slipType, setSlipType] = useState<'GAJI' | 'TUNKIN'>('GAJI');
+  const [slipType, setSlipType] = useState<'GABUNGAN' | 'GAJI' | 'TUNKIN'>('GABUNGAN');
   const [selectedPeriodeId, setSelectedPeriodeId] = useState<string>('');
   const [selectedPersonelId, setSelectedPersonelId] = useState<string>(''); // Kosong = Cetak Semua (Massal)
 
@@ -29,10 +30,12 @@ export const CetakSlip: React.FC = () => {
     queryFn: () => personelApi.getAll({ limit: 500 }),
   });
 
-  const { data: slips, isLoading } = useQuery({
+  const { data: slips, isLoading } = useQuery<any[]>({
     queryKey: ['slips', slipType, selectedPeriodeId, selectedPersonelId],
-    queryFn: () => {
-      if (slipType === 'GAJI') {
+    queryFn: async () => {
+      if (slipType === 'GABUNGAN') {
+        return laporanApi.getSlipGabungan(selectedPeriodeId, selectedPersonelId || undefined);
+      } else if (slipType === 'GAJI') {
         return laporanApi.getSlipGaji(selectedPeriodeId, selectedPersonelId || undefined);
       } else {
         return laporanApi.getSlipTunkin(selectedPeriodeId, selectedPersonelId || undefined);
@@ -53,7 +56,7 @@ export const CetakSlip: React.FC = () => {
           <div>
             <h2 className="text-xl font-black text-slate-800">Cetak Lembar Slip Kedinasan</h2>
             <p className="text-xs text-slate-500">
-              Cetak fisik lembar Slip Gaji atau Tunkin (Pilih Satuan per personel atau Cetak Massal sekaligus)
+              Cetak fisik lembar Slip Gabungan (Gaji + Tunkin), Gaji saja, atau Tunkin saja
             </p>
           </div>
 
@@ -72,9 +75,10 @@ export const CetakSlip: React.FC = () => {
             <label className="block font-bold text-slate-700 mb-1">Jenis Slip *</label>
             <select
               value={slipType}
-              onChange={(e) => setSlipType(e.target.value as 'GAJI' | 'TUNKIN')}
+              onChange={(e) => setSlipType(e.target.value as 'GABUNGAN' | 'GAJI' | 'TUNKIN')}
               className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-lg font-bold text-slate-800"
             >
+              <option value="GABUNGAN">Slip Gabungan 1 Lembar (Gaji + Tunkin)</option>
               <option value="GAJI">Slip Gaji Bulanan</option>
               <option value="TUNKIN">Slip Tunjangan Kinerja (Tunkin)</option>
             </select>
@@ -120,10 +124,12 @@ export const CetakSlip: React.FC = () => {
             Memuat data lembar slip...
           </div>
         ) : slips && slips.length > 0 ? (
-          slipType === 'GAJI' ? (
-            <SlipGajiPrint slips={slips} />
+          slipType === 'GABUNGAN' ? (
+            <SlipGabunganPrint slips={slips as any} />
+          ) : slipType === 'GAJI' ? (
+            <SlipGajiPrint slips={slips as any} />
           ) : (
-            <SlipTunkinPrint slips={slips} />
+            <SlipTunkinPrint slips={slips as any} />
           )
         ) : (
           <div className="p-12 text-center text-slate-400 bg-white rounded-xl">

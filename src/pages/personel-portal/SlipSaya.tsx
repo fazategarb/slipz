@@ -5,11 +5,12 @@ import { periodeApi } from '../../api/periode.api';
 import { laporanApi } from '../../api/laporan.api';
 import { SlipGajiPrint } from '../../components/print/SlipGajiPrint';
 import { SlipTunkinPrint } from '../../components/print/SlipTunkinPrint';
+import { SlipGabunganPrint } from '../../components/print/SlipGabunganPrint';
 import { Printer } from 'lucide-react';
 
 export const SlipSaya: React.FC = () => {
   const { user } = useAuth();
-  const [slipType, setSlipType] = useState<'GAJI' | 'TUNKIN'>('GAJI');
+  const [slipType, setSlipType] = useState<'GABUNGAN' | 'GAJI' | 'TUNKIN'>('GABUNGAN');
   const [selectedPeriodeId, setSelectedPeriodeId] = useState<string>('');
 
   const { data: periodes } = useQuery({
@@ -24,10 +25,12 @@ export const SlipSaya: React.FC = () => {
     },
   });
 
-  const { data: slips, isLoading } = useQuery({
+  const { data: slips, isLoading } = useQuery<any[]>({
     queryKey: ['my-slips', slipType, selectedPeriodeId],
-    queryFn: () => {
-      if (slipType === 'GAJI') {
+    queryFn: async () => {
+      if (slipType === 'GABUNGAN') {
+        return laporanApi.getSlipGabungan(selectedPeriodeId);
+      } else if (slipType === 'GAJI') {
         return laporanApi.getSlipGaji(selectedPeriodeId);
       } else {
         return laporanApi.getSlipTunkin(selectedPeriodeId);
@@ -54,9 +57,10 @@ export const SlipSaya: React.FC = () => {
         <div className="flex flex-wrap items-center gap-3 text-xs">
           <select
             value={slipType}
-            onChange={(e) => setSlipType(e.target.value as 'GAJI' | 'TUNKIN')}
+            onChange={(e) => setSlipType(e.target.value as 'GABUNGAN' | 'GAJI' | 'TUNKIN')}
             className="p-2 bg-slate-50 border border-slate-300 rounded-lg font-bold text-slate-800"
           >
+            <option value="GABUNGAN">Slip Gabungan (Gaji + Tunkin)</option>
             <option value="GAJI">Slip Gaji</option>
             <option value="TUNKIN">Slip Tunkin</option>
           </select>
@@ -90,10 +94,12 @@ export const SlipSaya: React.FC = () => {
             Memuat slip penghasilan Anda...
           </div>
         ) : slips && slips.length > 0 ? (
-          slipType === 'GAJI' ? (
-            <SlipGajiPrint slips={slips} />
+          slipType === 'GABUNGAN' ? (
+            <SlipGabunganPrint slips={slips as any} />
+          ) : slipType === 'GAJI' ? (
+            <SlipGajiPrint slips={slips as any} />
           ) : (
-            <SlipTunkinPrint slips={slips} />
+            <SlipTunkinPrint slips={slips as any} />
           )
         ) : (
           <div className="p-12 text-center text-slate-400 bg-white rounded-xl">

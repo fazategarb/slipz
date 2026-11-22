@@ -13,6 +13,7 @@ import { GajiManagement } from './pages/gaji/GajiManagement';
 import { TunkinManagement } from './pages/tunkin/TunkinManagement';
 import { CetakSlip } from './pages/laporan/CetakSlip';
 import { CetakRekapPotongan } from './pages/laporan/CetakRekapPotongan';
+import { CetakRekapGabungan } from './pages/laporan/CetakRekapGabungan';
 import { InstansiSettings } from './pages/settings/InstansiSettings';
 import { SlipSaya } from './pages/personel-portal/SlipSaya';
 
@@ -97,6 +98,14 @@ export function App() {
                 element={
                   <AppLayout>
                     <CetakRekapPotongan />
+                  </AppLayout>
+                }
+              />
+              <Route
+                path="/laporan/rekap-gabungan"
+                element={
+                  <AppLayout>
+                    <CetakRekapGabungan />
                   </AppLayout>
                 }
               />

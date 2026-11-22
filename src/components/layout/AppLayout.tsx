@@ -10,6 +10,7 @@ import {
   BadgeDollarSign,
   Printer,
   FileBarChart2,
+  Layers,
   Settings,
   LogOut,
   UserCheck,
@@ -72,6 +73,12 @@ export const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children })
       title: 'Rekapitulasi Potongan',
       icon: FileBarChart2,
       path: '/laporan/rekap',
+      roles: ['ADMIN', 'JURU_BAYAR'],
+    },
+    {
+      title: 'Rekap Gaji & Tunkin',
+      icon: Layers,
+      path: '/laporan/rekap-gabungan',
       roles: ['ADMIN', 'JURU_BAYAR'],
     },
     {

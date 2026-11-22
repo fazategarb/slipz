@@ -178,3 +178,84 @@ export interface ExcelPreviewResponse {
   };
   rows: ExcelPreviewRow[];
 }
+
+export interface SlipGabunganData {
+  id: string;
+  periode: {
+    id: string;
+    bulan: number;
+    tahun: number;
+  };
+  personel: {
+    id: string;
+    nrp: string;
+    nama: string;
+    pangkat: string;
+    korp: string;
+    jabatan: string;
+    noRekening: string;
+  };
+  gaji: {
+    gajiKotor: number;
+    potongan: Array<{
+      id: string;
+      masterPotonganId: string;
+      nama: string;
+      kode: string;
+      nominal: number;
+    }>;
+    totalPotongan: number;
+    gajiBersih: number;
+  };
+  tunkin: {
+    tunkinKotor: number;
+    potongan: Array<{
+      id: string;
+      masterPotonganId: string;
+      nama: string;
+      kode: string;
+      nominal: number;
+    }>;
+    totalPotongan: number;
+    tunkinBersih: number;
+  };
+  grandTotalKotor: number;
+  grandTotalPotongan: number;
+  grandTotalBersih: number;
+  terbilang: string;
+  instansi: InstansiSetting;
+}
+
+export interface RekapGabunganRow {
+  personelId: string;
+  nrp: string;
+  nama: string;
+  pangkat: string;
+  korp: string;
+  jabatan: string;
+  noRekening: string;
+  gajiKotor: number;
+  potonganGaji: number;
+  gajiBersih: number;
+  tunkinKotor: number;
+  potonganTunkin: number;
+  tunkinBersih: number;
+  totalBersih: number;
+}
+
+export interface RekapGabunganData {
+  instansi: InstansiSetting;
+  periode: PeriodePenggajian;
+  rows: RekapGabunganRow[];
+  summary: {
+    totalPersonel: number;
+    totalGajiKotor: number;
+    totalPotonganGaji: number;
+    totalGajiBersih: number;
+    totalTunkinKotor: number;
+    totalPotonganTunkin: number;
+    totalTunkinBersih: number;
+    grandTotalBersih: number;
+    terbilangGrandTotal: string;
+  };
+}
