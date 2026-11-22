@@ -9,8 +9,9 @@ export const gajiApi = {
     return res.data;
   },
 
-  downloadTemplate: async () => {
+  downloadTemplate: async (periodeId?: string) => {
     const res = await api.get('/penggajian-gaji/template', {
+      params: { periodeId },
       responseType: 'blob',
     });
     const blob = new Blob([res.data], {

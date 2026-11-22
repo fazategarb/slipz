@@ -142,11 +142,12 @@ export const GajiManagement: React.FC = () => {
 
         <div className="flex items-center gap-2">
           <button
-            onClick={() => gajiApi.downloadTemplate()}
+            onClick={() => gajiApi.downloadTemplate(selectedPeriodeId)}
+            title="Download template Excel (akan otomatis terisi nominal eksisting jika data periode sudah ada)"
             className="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <Download className="h-4 w-4 text-slate-600" />
-            <span>Download Template</span>
+            <span>Download Template (Eksisting)</span>
           </button>
 
           <button
