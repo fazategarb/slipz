@@ -53,19 +53,22 @@ src/
 │   └── print/
 │       ├── SlipGajiPrint.tsx     # Template lembar Slip Gaji resmi A4/A5
 │       ├── SlipTunkinPrint.tsx   # Template lembar Slip Tunkin resmi A4/A5
-│       └── RekapPotonganPrint.tsx# Template lembar rekapitulasi potongan pihak ketiga
+│       ├── SlipGabunganPrint.tsx # Template lembar Slip Gabungan (Gaji + Tunkin) 1 Lembar
+│       ├── RekapPotonganPrint.tsx# Template lembar rekapitulasi potongan per vendor
+│       └── RekapGabunganPrint.tsx# Template lembar rekapitulasi penggajian gabungan se-Satker
 └── pages/
     ├── auth/Login.tsx            # Halaman masuk sistem
     ├── dashboard/Dashboard.tsx   # KPI cards, periode aktif, dan shortcut alur kerja
     ├── personel/PersonelList.tsx # Tabel personel, pencarian, dan aktivasi akun login
     ├── potongan/PotonganList.tsx # Master jenis potongan dinamis (Gaji & Tunkin)
     ├── periode/PeriodeList.tsx   # Buka periode baru & kunci periode
-    ├── gaji/GajiManagement.tsx   # Rekapitulasi gaji bulanan, upload Excel, input manual
-    ├── tunkin/TunkinManagement.tsx # Rekapitulasi tunkin bulanan, upload Excel, input manual
-    ├── laporan/CetakSlip.tsx     # Cetak lembar slip satuan & massal (Gaji & Tunkin)
+    ├── gaji/GajiManagement.tsx   # Rekapitulasi gaji bulanan, download template prefill, upload Excel, input manual
+    ├── tunkin/TunkinManagement.tsx # Rekapitulasi tunkin bulanan, download template prefill, upload Excel, input manual
+    ├── laporan/CetakSlip.tsx     # Cetak lembar slip satuan & massal (Gabungan, Gaji, Tunkin)
     ├── laporan/CetakRekapPotongan.tsx # Laporan rekap potongan per vendor (Print & Excel)
+    ├── laporan/CetakRekapGabungan.tsx # Laporan rekap penggajian gabungan Satker (Print & Excel)
     ├── settings/InstansiSettings.tsx  # Konfigurasi Kop dinas & Pejabat penandatangan
-    └── personel-portal/SlipSaya.tsx   # Portal mandiri personel untuk cek & cetak slip pribadi
+    └── personel-portal/SlipSaya.tsx   # Portal mandiri personel untuk cek & cetak slip pribadi (Gabungan/Gaji/Tunkin)
 ```
 
 ---
