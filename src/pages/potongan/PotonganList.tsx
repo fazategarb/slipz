@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { potonganApi } from '../../api/potongan.api';
 import type { MasterPotongan, KategoriPotongan } from '../../types';
+import { confirmDestructive, showSuccess, showError, showToast } from '../../utils/alert';
 import { Plus, Edit, Trash2, X } from 'lucide-react';
 
 export const PotonganList: React.FC = () => {
@@ -29,6 +30,10 @@ export const PotonganList: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ['potongan'] });
       setIsModalOpen(false);
       resetForm();
+      showSuccess('Berhasil Disimpan', 'Master potongan baru berhasil ditambahkan.');
+    },
+    onError: (err: any) => {
+      showError('Gagal Menyimpan', err.response?.data?.message);
     },
   });
 
@@ -38,6 +43,10 @@ export const PotonganList: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ['potongan'] });
       setIsModalOpen(false);
       resetForm();
+      showSuccess('Berhasil Diperbarui', 'Data master potongan berhasil diperbarui.');
+    },
+    onError: (err: any) => {
+      showError('Gagal Memperbarui', err.response?.data?.message);
     },
   });
 
@@ -45,6 +54,10 @@ export const PotonganList: React.FC = () => {
     mutationFn: (id: string) => potonganApi.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['potongan'] });
+      showToast('Potongan berhasil dinonaktifkan', 'success');
+    },
+    onError: (err: any) => {
+      showError('Gagal Menonaktifkan', err.response?.data?.message);
     },
   });
 
@@ -71,8 +84,14 @@ export const PotonganList: React.FC = () => {
     setIsModalOpen(true);
   };
 
-  const handleDelete = (p: MasterPotongan) => {
-    if (confirm(`Yakin ingin menonaktifkan potongan ${p.nama}?`)) {
+  const handleDelete = async (p: MasterPotongan) => {
+    const confirmed = await confirmDestructive({
+      title: 'Nonaktifkan Potongan?',
+      text: `Master jenis potongan ${p.nama} (${p.kode}) akan dinonaktifkan dari sistem.`,
+      confirmButtonText: 'Ya, Nonaktifkan!',
+      cancelButtonText: 'Batal',
+    });
+    if (confirmed) {
       deleteMutation.mutate(p.id);
     }
   };
@@ -162,8 +181,8 @@ export const PotonganList: React.FC = () => {
                     <span
                       className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold ${
                         p.kategori === 'GAJI'
-                          ? 'bg-blue-50 text-blue-700 border border-blue-200'
-                          : 'bg-teal-50 text-teal-700 border border-teal-200'
+                          ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                          : 'bg-teal-50 text-teal-800 border border-teal-200'
                       }`}
                     >
                       {p.kategori}
@@ -173,13 +192,15 @@ export const PotonganList: React.FC = () => {
                   <td className="p-3.5 text-right space-x-1">
                     <button
                       onClick={() => handleEdit(p)}
-                      className="p-1.5 text-slate-500 hover:text-indigo-600 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+                      className="p-1.5 text-slate-400 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition-colors cursor-pointer"
+                      title="Edit Data"
                     >
                       <Edit className="h-4 w-4" />
                     </button>
                     <button
                       onClick={() => handleDelete(p)}
-                      className="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+                      className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
+                      title="Hapus / Nonaktifkan"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>

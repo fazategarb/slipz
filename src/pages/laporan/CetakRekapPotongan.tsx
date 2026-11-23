@@ -64,16 +64,16 @@ export const CetakRekapPotongan: React.FC = () => {
             <button
               onClick={handleExportExcel}
               disabled={!rekapData || rekapData.rows.length === 0}
-              className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+              className="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-xs transition-all cursor-pointer disabled:opacity-50"
             >
-              <Download className="h-4 w-4 text-emerald-600" />
+              <Download className="h-4 w-4 text-slate-950" />
               <span>Export ke Excel</span>
             </button>
 
             <button
               onClick={handlePrint}
               disabled={!rekapData || rekapData.rows.length === 0}
-              className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer disabled:opacity-50"
+              className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-xs transition-all cursor-pointer disabled:opacity-50"
             >
               <Printer className="h-4 w-4" />
               <span>Cetak PDF / Print</span>

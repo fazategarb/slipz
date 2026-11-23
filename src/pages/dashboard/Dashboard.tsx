@@ -36,23 +36,23 @@ export const Dashboard: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Welcome Banner */}
-      <div className="rounded-2xl bg-gradient-to-r from-slate-900 to-slate-800 p-6 text-white shadow-lg">
+      <div className="rounded-2xl bg-gradient-to-r from-emerald-800 via-emerald-900 to-slate-900 p-6 text-white shadow-md border border-emerald-700/60">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
-            <span className="inline-block px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 mb-2">
+            <span className="inline-block px-3 py-1 rounded-full text-xs font-black bg-amber-400 text-slate-950 shadow-xs mb-2">
               Sistem Aktif
             </span>
             <h1 className="text-2xl font-black tracking-tight">
               {instansi?.namaSatuan || 'Satuan Kerja Kedinasan'}
             </h1>
-            <p className="text-xs text-slate-300 mt-1">
+            <p className="text-xs text-emerald-100 mt-1">
               {instansi?.namaInstansi || 'Dinas Keuangan'} • Bendahara: {instansi?.namaBendahara || '-'}
             </p>
           </div>
 
-          <div className="bg-slate-800/80 backdrop-blur-xs rounded-xl p-3.5 border border-slate-700/80 text-right">
-            <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Periode Penggajian Aktif</p>
-            <p className="text-base font-extrabold text-emerald-400 mt-0.5">
+          <div className="bg-emerald-950/60 backdrop-blur-xs rounded-xl p-3.5 border border-emerald-700/60 text-right">
+            <p className="text-[11px] font-semibold text-emerald-200 uppercase tracking-wider">Periode Penggajian Aktif</p>
+            <p className="text-base font-extrabold text-amber-300 mt-0.5">
               {activePeriode
                 ? `${namaBulan[activePeriode.bulan - 1]} ${activePeriode.tahun}`
                 : 'Belum ada periode aktif'}
@@ -100,7 +100,7 @@ export const Dashboard: React.FC = () => {
         </div>
 
         <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs flex items-center gap-4">
-          <div className="h-12 w-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
+          <div className="h-12 w-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
             <Building2 className="h-6 w-6" />
           </div>
           <div>
@@ -148,13 +148,13 @@ export const Dashboard: React.FC = () => {
 
         <Link
           to="/laporan/slip"
-          className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs hover:border-emerald-500 hover:shadow-md transition-all group"
+          className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs hover:border-amber-500 hover:shadow-md transition-all group"
         >
           <div className="flex justify-between items-start">
-            <div className="h-10 w-10 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold">
+            <div className="h-10 w-10 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center font-bold">
               3
             </div>
-            <ArrowRight className="h-5 w-5 text-slate-400 group-hover:text-indigo-600 group-hover:translate-x-1 transition-all" />
+            <ArrowRight className="h-5 w-5 text-slate-400 group-hover:text-amber-600 group-hover:translate-x-1 transition-all" />
           </div>
           <h3 className="font-bold text-slate-800 text-base mt-4">Cetak Slip & Laporan</h3>
           <p className="text-xs text-slate-500 mt-1">

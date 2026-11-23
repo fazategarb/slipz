@@ -103,6 +103,20 @@ window.URL.revokeObjectURL(url);
 - `.print-page`: Memaksa pemisah halaman antar personel (`page-break-after: always`).
 - Format lembar cetak telah distandarisasi mencakup: Kop Surat resmi, biodata personel, rincian penghasilan kotor, rincian item potongan, penerimaan bersih, terbilang rupiah, dan blok tanda tangan resmi.
 
+### D. Standar Color Palette 60-30-10
+Aplikasi menerapkan aturan desain rasio warna 60-30-10:
+- **60% Primary (Putih)**: Background utama canvas, panel, kartu, tabel, dan sidebar light modern (`bg-white`, `border-slate-200`, `bg-slate-50`).
+- **30% Secondary (Emerald)**: Identitas jenama, navigasi aktif, header, tombol aksi utama ("Tambah Data", "Simpan", "Download Template", "Cetak"), dan status aktif (`emerald-600`, `emerald-700`, `emerald-50`).
+- **10% Loud (Orange/Yellow)**: Pemicu aksi berisiko/krusial ("Upload Excel", "Kunci Periode", badge "DRAFT", warning confirmation icons SweetAlert) menggunakan `amber-500`, `orange-500`, `amber-100/800`.
+
+### E. Standar Konfirmasi Aksi (Pencegahan Ke-pencet via SweetAlert2)
+Seluruh tombol aksi destruktif atau mutasi penting **wajib** menggunakan utilitas `src/utils/alert.ts`:
+- `confirmDestructive(...)`: Untuk hapus data atau kunci periode penggajian.
+- `confirmAction(...)`: Untuk buka periode baru, import batch Excel, atau logout.
+- `showSuccess(...)`, `showError(...)`, `showToast(...)`: Untuk feedback status eksekusi.
+- `showCredentials(...)`: Menampilkan kredensial akun baru untuk personel.
+*Dilarang keras menggunakan native `window.alert()` atau `window.confirm()`.*
+
 ---
 
 ## 4. Perintah Pengembangan Utama

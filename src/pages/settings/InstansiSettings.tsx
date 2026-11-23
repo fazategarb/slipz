@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { settingsApi } from '../../api/settings.api';
+import { confirmAction, showSuccess, showError, showToast } from '../../utils/alert';
 import { Save, UserPlus } from 'lucide-react';
 
 export const InstansiSettings: React.FC = () => {
@@ -57,7 +58,10 @@ export const InstansiSettings: React.FC = () => {
     mutationFn: (data: any) => settingsApi.updateSetting(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['instansi-setting'] });
-      alert('Pengaturan kop surat & instansi berhasil disimpan!');
+      showSuccess('Pengaturan Disimpan', 'Identitas kop surat & pejabat penandatangan berhasil diperbarui.');
+    },
+    onError: (err: any) => {
+      showError('Gagal Menyimpan', err.response?.data?.message);
     },
   });
 
@@ -67,10 +71,10 @@ export const InstansiSettings: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ['users-list'] });
       setIsUserModalOpen(false);
       setNewUser({ username: '', password: '', role: 'JURU_BAYAR' });
-      alert('Pengguna baru berhasil ditambahkan!');
+      showSuccess('Pengguna Berhasil Ditambahkan', 'Akun operator baru telah aktif.');
     },
     onError: (err: any) => {
-      alert(err.response?.data?.message || 'Gagal membuat pengguna');
+      showError('Gagal Membuat Pengguna', err.response?.data?.message || 'Gagal membuat pengguna');
     },
   });
 
@@ -78,8 +82,26 @@ export const InstansiSettings: React.FC = () => {
     mutationFn: (id: string) => settingsApi.toggleUserStatus(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['users-list'] });
+      showToast('Status akun operator berhasil diubah', 'success');
+    },
+    onError: (err: any) => {
+      showError('Gagal Mengubah Status', err.response?.data?.message);
     },
   });
+
+  const handleToggleUser = async (u: any) => {
+    const action = u.isActive ? 'menonaktifkan' : 'mengaktifkan kembali';
+    const confirmed = await confirmAction({
+      title: `${u.isActive ? 'Nonaktifkan' : 'Aktifkan'} Operator?`,
+      text: `Apakah Anda yakin ingin ${action} akun operator ${u.username}?`,
+      confirmButtonText: `Ya, ${u.isActive ? 'Nonaktifkan' : 'Aktifkan'}!`,
+      cancelButtonText: 'Batal',
+      icon: 'warning',
+    });
+    if (confirmed) {
+      toggleStatusMutation.mutate(u.id);
+    }
+  };
 
   const handleSubmitSetting = (e: React.FormEvent) => {
     e.preventDefault();
@@ -293,8 +315,12 @@ export const InstansiSettings: React.FC = () => {
                     <td className="p-3.5 text-right">
                       {u.username !== 'admin' && (
                         <button
-                          onClick={() => toggleStatusMutation.mutate(u.id)}
-                          className="text-[11px] font-semibold text-indigo-600 hover:underline"
+                          onClick={() => handleToggleUser(u)}
+                          className={`text-[11px] font-bold px-2 py-0.5 rounded cursor-pointer transition-colors ${
+                            u.isActive
+                              ? 'text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200'
+                              : 'text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200'
+                          }`}
                         >
                           {u.isActive ? 'Nonaktifkan' : 'Aktifkan'}
                         </button>

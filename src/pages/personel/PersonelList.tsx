@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { personelApi } from '../../api/personel.api';
 import { settingsApi } from '../../api/settings.api';
 import type { Personel } from '../../types';
+import { confirmDestructive, showCredentials, showError, showToast, showSuccess } from '../../utils/alert';
 import { Search, Plus, Edit, Trash2, KeyRound, Check, X } from 'lucide-react';
 
 export const PersonelList: React.FC = () => {
@@ -33,6 +34,10 @@ export const PersonelList: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ['personels'] });
       setIsModalOpen(false);
       resetForm();
+      showSuccess('Berhasil Disimpan', 'Data personel baru berhasil ditambahkan.');
+    },
+    onError: (err: any) => {
+      showError('Gagal Menyimpan', err.response?.data?.message);
     },
   });
 
@@ -42,6 +47,10 @@ export const PersonelList: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ['personels'] });
       setIsModalOpen(false);
       resetForm();
+      showSuccess('Berhasil Diperbarui', 'Perubahan data personel berhasil disimpan.');
+    },
+    onError: (err: any) => {
+      showError('Gagal Memperbarui', err.response?.data?.message);
     },
   });
 
@@ -49,6 +58,10 @@ export const PersonelList: React.FC = () => {
     mutationFn: (id: string) => personelApi.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['personels'] });
+      showToast('Personel berhasil dinonaktifkan', 'success');
+    },
+    onError: (err: any) => {
+      showError('Gagal Menonaktifkan', err.response?.data?.message);
     },
   });
 
@@ -57,12 +70,12 @@ export const PersonelList: React.FC = () => {
       settingsApi.createForPersonel(personelId, password),
     onSuccess: (res: any) => {
       queryClient.invalidateQueries({ queryKey: ['personels'] });
-      alert(`Akun login berhasil dibuat!\nUsername: ${res.user.username}\nPassword Awal: ${res.initialPassword}`);
       setIsAccountModalOpen(false);
       setTempPassword('');
+      showCredentials('Akun Login Berhasil Dibuat', res.user.username, res.initialPassword);
     },
     onError: (err: any) => {
-      alert(err.response?.data?.message || 'Gagal membuat akun');
+      showError('Gagal Membuat Akun', err.response?.data?.message || 'Gagal membuat akun');
     },
   });
 
@@ -91,8 +104,14 @@ export const PersonelList: React.FC = () => {
     setIsModalOpen(true);
   };
 
-  const handleDelete = (p: Personel) => {
-    if (confirm(`Yakin ingin menonaktifkan personel ${p.nama} (${p.nrp})?`)) {
+  const handleDelete = async (p: Personel) => {
+    const confirmed = await confirmDestructive({
+      title: 'Nonaktifkan Personel?',
+      text: `Data personel ${p.nama} (${p.nrp}) akan dinonaktifkan dari sistem.`,
+      confirmButtonText: 'Ya, Nonaktifkan!',
+      cancelButtonText: 'Batal',
+    });
+    if (confirmed) {
       deleteMutation.mutate(p.id);
     }
   };
@@ -183,23 +202,23 @@ export const PersonelList: React.FC = () => {
                             setSelectedPersonel(p);
                             setIsAccountModalOpen(true);
                           }}
-                          className="inline-flex items-center gap-1 text-[10px] font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-2 py-1 rounded transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-900 hover:text-amber-950 bg-amber-100 hover:bg-amber-200 border border-amber-300 px-2.5 py-1 rounded-lg transition-colors cursor-pointer shadow-2xs"
                         >
-                          <KeyRound className="h-3 w-3" /> Buat Akun
+                          <KeyRound className="h-3 w-3 text-amber-700" /> Buat Akun
                         </button>
                       )}
                     </td>
                     <td className="p-3.5 text-right space-x-1">
                       <button
                         onClick={() => handleEdit(p)}
-                        className="p-1.5 text-slate-500 hover:text-indigo-600 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+                        className="p-1.5 text-slate-400 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition-colors cursor-pointer"
                         title="Edit Data"
                       >
                         <Edit className="h-4 w-4" />
                       </button>
                       <button
                         onClick={() => handleDelete(p)}
-                        className="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+                        className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
                         title="Hapus / Nonaktifkan"
                       >
                         <Trash2 className="h-4 w-4" />

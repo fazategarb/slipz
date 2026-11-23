@@ -63,7 +63,7 @@ export const CetakSlip: React.FC = () => {
           <button
             onClick={handlePrint}
             disabled={!slips || slips.length === 0}
-            className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs flex items-center gap-2 shadow-md transition-all cursor-pointer disabled:opacity-50 self-start md:self-auto"
+            className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs flex items-center gap-2 shadow-xs transition-all cursor-pointer disabled:opacity-50 self-start md:self-auto"
           >
             <Printer className="h-4 w-4" />
             <span>Cetak Dokumen Sekarang ({slips?.length ?? 0} Lembar)</span>

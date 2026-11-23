@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { periodeApi } from '../../api/periode.api';
+import { confirmDestructive, confirmAction, showSuccess, showError, showToast } from '../../utils/alert';
 import { Plus, Lock, Unlock, X } from 'lucide-react';
 
 export const PeriodeList: React.FC = () => {
@@ -23,19 +24,51 @@ export const PeriodeList: React.FC = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['periodes'] });
       setIsModalOpen(false);
+      showSuccess('Periode Dibuka', 'Periode penggajian baru berhasil dibuat dan dibuka.');
     },
     onError: (err: any) => {
-      alert(err.response?.data?.message || 'Gagal membuat periode baru');
+      showError('Gagal Membuka Periode', err.response?.data?.message || 'Gagal membuat periode baru');
     },
   });
 
   const updateStatusMutation = useMutation({
     mutationFn: ({ id, status }: { id: string; status: string }) =>
       periodeApi.update(id, { status }),
-    onSuccess: () => {
+    onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['periodes'] });
+      showToast(
+        variables.status === 'TERKUNCI' ? 'Periode berhasil dikunci' : 'Periode diaktifkan kembali',
+        'success',
+      );
+    },
+    onError: (err: any) => {
+      showError('Gagal Mengubah Status', err.response?.data?.message);
     },
   });
+
+  const handleToggleStatus = async (p: any) => {
+    if (p.status === 'AKTIF') {
+      const confirmed = await confirmDestructive({
+        title: 'Kunci Periode Penggajian?',
+        text: `PERHATIAN: Periode ${namaBulan[p.bulan - 1]} ${p.tahun} akan dikunci. Setelah dikunci, data potongan gaji & tunkin tidak dapat diubah atau diimpor lagi!`,
+        confirmButtonText: 'Ya, Kunci Periode!',
+        cancelButtonText: 'Batal',
+      });
+      if (confirmed) {
+        updateStatusMutation.mutate({ id: p.id, status: 'TERKUNCI' });
+      }
+    } else {
+      const confirmed = await confirmAction({
+        title: 'Buka Kembali Periode?',
+        text: `Apakah Anda yakin ingin mengaktifkan kembali periode ${namaBulan[p.bulan - 1]} ${p.tahun}?`,
+        confirmButtonText: 'Ya, Buka Periode!',
+        icon: 'question',
+      });
+      if (confirmed) {
+        updateStatusMutation.mutate({ id: p.id, status: 'AKTIF' });
+      }
+    }
+  };
 
   const namaBulan = [
     'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
@@ -100,19 +133,19 @@ export const PeriodeList: React.FC = () => {
 
                 {p.status === 'AKTIF' ? (
                   <button
-                    onClick={() => updateStatusMutation.mutate({ id: p.id, status: 'TERKUNCI' })}
-                    className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-600 hover:text-rose-600 px-2 py-1 rounded bg-slate-100 hover:bg-rose-50 transition-colors cursor-pointer"
-                    title="Kunci Periode"
+                    onClick={() => handleToggleStatus(p)}
+                    className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-900 hover:text-amber-950 px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 border border-amber-300 transition-colors cursor-pointer shadow-2xs"
+                    title="Kunci Periode Penggajian"
                   >
-                    <Lock className="h-3.5 w-3.5" /> Kunci
+                    <Lock className="h-3.5 w-3.5 text-amber-700" /> Kunci Periode
                   </button>
                 ) : (
                   <button
-                    onClick={() => updateStatusMutation.mutate({ id: p.id, status: 'AKTIF' })}
-                    className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-600 hover:text-emerald-600 px-2 py-1 rounded bg-slate-100 hover:bg-emerald-50 transition-colors cursor-pointer"
-                    title="Aktifkan Kembali"
+                    onClick={() => handleToggleStatus(p)}
+                    className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 hover:text-emerald-900 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-colors cursor-pointer"
+                    title="Aktifkan Kembali Periode"
                   >
-                    <Unlock className="h-3.5 w-3.5" /> Buka
+                    <Unlock className="h-3.5 w-3.5 text-emerald-600" /> Buka Kembali
                   </button>
                 )}
               </div>

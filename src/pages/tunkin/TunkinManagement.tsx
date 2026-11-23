@@ -5,6 +5,7 @@ import { tunkinApi } from '../../api/tunkin.api';
 import { potonganApi } from '../../api/potongan.api';
 import { personelApi } from '../../api/personel.api';
 import { ExcelUploadModal } from '../../components/excel/ExcelUploadModal';
+import { confirmDestructive, showSuccess, showError, showToast } from '../../utils/alert';
 import { Download, Upload, Plus, Trash2, Search, X } from 'lucide-react';
 
 export const TunkinManagement: React.FC = () => {
@@ -51,6 +52,10 @@ export const TunkinManagement: React.FC = () => {
     mutationFn: (id: string) => tunkinApi.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['tunkin-records', selectedPeriodeId] });
+      showToast('Data tunkin berhasil dihapus', 'success');
+    },
+    onError: (err: any) => {
+      showError('Gagal Menghapus', err.response?.data?.message);
     },
   });
 
@@ -62,11 +67,24 @@ export const TunkinManagement: React.FC = () => {
       setManualPersonelId('');
       setManualTunkinKotor(0);
       setManualPotongan({});
+      showSuccess('Berhasil Disimpan', 'Data tunkin personel berhasil disimpan.');
     },
     onError: (err: any) => {
-      alert(err.response?.data?.message || 'Gagal menyimpan data tunkin');
+      showError('Gagal Menyimpan Data', err.response?.data?.message || 'Gagal menyimpan data tunkin');
     },
   });
+
+  const handleDeleteRow = async (r: any) => {
+    const confirmed = await confirmDestructive({
+      title: 'Hapus Rekaman Tunkin?',
+      text: `Data tunkin personel ${r.personel.nama} (${r.personel.nrp}) pada periode ini akan dihapus.`,
+      confirmButtonText: 'Ya, Hapus Data!',
+      cancelButtonText: 'Batal',
+    });
+    if (confirmed) {
+      deleteMutation.mutate(r.id);
+    }
+  };
 
   const formatRupiah = (val: number) => {
     return new Intl.NumberFormat('id-ID', {
@@ -144,23 +162,23 @@ export const TunkinManagement: React.FC = () => {
           <button
             onClick={() => tunkinApi.downloadTemplate(selectedPeriodeId)}
             title="Download template Excel (akan otomatis terisi nominal eksisting jika data periode sudah ada)"
-            className="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold rounded-xl text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
           >
-            <Download className="h-4 w-4 text-slate-600" />
+            <Download className="h-4 w-4 text-emerald-600" />
             <span>Download Template (Eksisting)</span>
           </button>
 
           <button
             onClick={() => setIsUploadModalOpen(true)}
-            className="px-3.5 py-2 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"
+            className="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-xs transition-all cursor-pointer"
           >
-            <Upload className="h-4 w-4" />
+            <Upload className="h-4 w-4 text-slate-950" />
             <span>Upload & Validasi Excel</span>
           </button>
 
           <button
             onClick={() => setIsManualModalOpen(true)}
-            className="px-3.5 py-2 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"
+            className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
           >
             <Plus className="h-4 w-4" />
             <span>Input Manual</span>
@@ -223,13 +241,9 @@ export const TunkinManagement: React.FC = () => {
                     </td>
                     <td className="p-3.5 text-right">
                       <button
-                        onClick={() => {
-                          if (confirm(`Hapus data tunkin personel ${r.personel.nama}?`)) {
-                            deleteMutation.mutate(r.id);
-                          }
-                        }}
-                        className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
-                        title="Hapus Data"
+                        onClick={() => handleDeleteRow(r)}
+                        className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
+                        title="Hapus Data Tunkin"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -331,7 +345,10 @@ export const TunkinManagement: React.FC = () => {
               <button
                 type="button"
                 onClick={() => {
-                  if (!manualPersonelId) return alert('Pilih personel terlebih dahulu');
+                  if (!manualPersonelId) {
+                    showError('Validasi Gagal', 'Silakan pilih personel terlebih dahulu.');
+                    return;
+                  }
                   manualMutation.mutate({
                     personelId: manualPersonelId,
                     tunkinKotor: manualTunkinKotor,

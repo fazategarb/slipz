@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { periodeApi } from '../../api/periode.api';
 import { laporanApi } from '../../api/laporan.api';
 import { RekapGabunganPrint } from '../../components/print/RekapGabunganPrint';
+import { showError } from '../../utils/alert';
 import { Printer, Download, FileSpreadsheet, Users, Wallet, MinusCircle, CheckCircle2 } from 'lucide-react';
 
 export const CetakRekapGabungan: React.FC = () => {
@@ -37,7 +38,7 @@ export const CetakRekapGabungan: React.FC = () => {
       setIsExporting(true);
       await laporanApi.exportRekapGabunganExcel(selectedPeriodeId);
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Gagal mengekspor data ke Excel');
+      showError('Gagal Ekspor Excel', err.response?.data?.message || 'Gagal mengekspor data ke Excel');
     } finally {
       setIsExporting(false);
     }
@@ -72,16 +73,16 @@ export const CetakRekapGabungan: React.FC = () => {
             <button
               onClick={handleExportExcel}
               disabled={!rekapData || rekapData.rows.length === 0 || isExporting}
-              className="px-4 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl text-xs flex items-center gap-2 shadow-md transition-all cursor-pointer disabled:opacity-50"
+              className="px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold rounded-xl text-xs flex items-center gap-2 shadow-xs transition-all cursor-pointer disabled:opacity-50"
             >
-              <Download className="h-4 w-4" />
+              <Download className="h-4 w-4 text-slate-950" />
               <span>{isExporting ? 'Mengekspor...' : 'Export Excel (.xlsx)'}</span>
             </button>
 
             <button
               onClick={handlePrint}
               disabled={!rekapData || rekapData.rows.length === 0}
-              className="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs flex items-center gap-2 shadow-md transition-all cursor-pointer disabled:opacity-50"
+              className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs flex items-center gap-2 shadow-xs transition-all cursor-pointer disabled:opacity-50"
             >
               <Printer className="h-4 w-4" />
               <span>Cetak / Cetak PDF</span>

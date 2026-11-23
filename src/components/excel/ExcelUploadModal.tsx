@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import type { ExcelPreviewResponse } from '../../types';
+import { confirmAction, showSuccess, showError } from '../../utils/alert';
 import { Upload, CheckCircle2, AlertTriangle, X, Check } from 'lucide-react';
 
 interface ExcelUploadModalProps {
@@ -65,16 +66,28 @@ export const ExcelUploadModal: React.FC<ExcelUploadModalProps> = ({
       });
 
     if (validItems.length === 0) {
-      alert('Tidak ada baris data valid yang dapat disimpan');
+      showError('Data Tidak Valid', 'Tidak ada baris data valid yang dapat disimpan.');
       return;
     }
+
+    const confirmed = await confirmAction({
+      title: 'Konfirmasi Simpan Penggajian',
+      text: `Apakah Anda yakin ingin mengimpor dan menyimpan ${validItems.length} baris data personel ke database periode ini?`,
+      confirmButtonText: 'Ya, Simpan ke Database',
+      cancelButtonText: 'Batal',
+      icon: 'question',
+    });
+
+    if (!confirmed) return;
 
     setIsSubmitting(true);
     try {
       await onImport(validItems);
       onClose();
+      showSuccess('Import Berhasil', `${validItems.length} data personel berhasil disimpan.`);
     } catch (err: any) {
       setErrorMessage(err.response?.data?.message || 'Gagal menyimpan data.');
+      showError('Gagal Menyimpan', err.response?.data?.message || 'Terjadi kesalahan saat menyimpan data.');
     } finally {
       setIsSubmitting(false);
     }
