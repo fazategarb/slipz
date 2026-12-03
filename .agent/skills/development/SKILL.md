@@ -34,7 +34,7 @@ src/
 │   └── index.ts                  # Type-safe definisi entitas (User, Personel, SlipData, dll.)
 ├── api/
 │   ├── client.ts                 # Axios instance (Bearer token interceptor & 401 redirect)
-│   ├── auth.api.ts               # login, getMe
+│   ├── auth.api.ts               # login, getMe, refresh
 │   ├── personel.api.ts           # CRUD master personel
 │   ├── potongan.api.ts           # CRUD master potongan (Gaji & Tunkin)
 │   ├── periode.api.ts            # Kelola periode bulanan
@@ -42,9 +42,15 @@ src/
 │   ├── tunkin.api.ts             # Download template (blob), preview Excel, import batch
 │   ├── laporan.api.ts            # Fetch data cetak slip & rekap potongan (blob export)
 │   └── settings.api.ts           # Kop instansi & manajemen akun pengguna
+├── constants/
+│   └── personel.ts               # Urutan hierarki Pangkat TNI/PNS & Korp dropdown
 ├── contexts/
-│   └── AuthContext.tsx           # State user, role, token, login, logout, hasRole()
+│   └── AuthContext.tsx           # State user, role, token, login, logout, refreshSession, 24h tracking
+├── utils/
+│   └── alert.ts                  # Wrapper SweetAlert2 terpusat (konfirmasi, toast, error, kredensial)
 ├── components/
+│   ├── auth/
+│   │   └── SessionTimeoutWatcher.tsx # Pengawas idle 30 menit (countdown 20 dtk) & batas 24 jam
 │   ├── layout/
 │   │   ├── AppLayout.tsx         # Sidebar responsif berbasis role, Topbar info
 │   │   └── ProtectedRoute.tsx    # Route guard multi-role (ADMIN, JURU_BAYAR, PERSONEL)
@@ -116,6 +122,10 @@ Seluruh tombol aksi destruktif atau mutasi penting **wajib** menggunakan utilita
 - `showSuccess(...)`, `showError(...)`, `showToast(...)`: Untuk feedback status eksekusi.
 - `showCredentials(...)`: Menampilkan kredensial akun baru untuk personel.
 *Dilarang keras menggunakan native `window.alert()` atau `window.confirm()`.*
+
+### F. Manajemen Sesi & Dropdown Hierarki Pangkat/Korp
+- **Session & Idle Timeout**: `AuthContext` + `SessionTimeoutWatcher` memberlakukan auto-logout jika tidak ada aktivitas login selama 1 hari (24 jam) serta popup konfirmasi idle setelah 30 menit dengan hitung mundur 20 detik.
+- **Dropdown Personel**: Pangkat diurutkan dari `Kolonel` s/d `Prada` diikuti `PNS IV/e` s/d `PNS II/a` (tanpa `Mayor`), sedangkan Korp menyediakan `-` (untuk PNS) diikuti `Inf`, `Arm`, `Arh`, `Cpl`, `Cba`, `Cke`, `Chk`, `Ckm`, `Cku`, `Caj`.
 
 ---
 

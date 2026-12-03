@@ -14,4 +14,9 @@ export const authApi = {
     const res = await api.get<User>('/auth/me');
     return res.data;
   },
+
+  refresh: async () => {
+    const res = await api.post<{ message: string; accessToken: string; user: User }>('/auth/refresh');
+    return res.data;
+  },
 };

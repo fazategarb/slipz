@@ -4,6 +4,13 @@ import { personelApi } from '../../api/personel.api';
 import { settingsApi } from '../../api/settings.api';
 import type { Personel } from '../../types';
 import { confirmDestructive, showCredentials, showError, showToast, showSuccess } from '../../utils/alert';
+import {
+  PANGKAT_TNI_OPTIONS,
+  PANGKAT_PNS_OPTIONS,
+  ALL_PANGKAT_OPTIONS,
+  KORP_OPTIONS,
+  normalizeCanonicalOption,
+} from '../../constants/personel';
 import { Search, Plus, Edit, Trash2, KeyRound, Check, X } from 'lucide-react';
 
 export const PersonelList: React.FC = () => {
@@ -96,8 +103,8 @@ export const PersonelList: React.FC = () => {
     setFormData({
       nrp: p.nrp,
       nama: p.nama,
-      pangkat: p.pangkat,
-      korp: p.korp || '',
+      pangkat: normalizeCanonicalOption(p.pangkat, ALL_PANGKAT_OPTIONS),
+      korp: p.korp ? normalizeCanonicalOption(p.korp, KORP_OPTIONS) : '',
       jabatan: p.jabatan || '',
       noRekening: p.noRekening || '',
     });
@@ -279,24 +286,56 @@ export const PersonelList: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block font-bold text-slate-700 mb-1">Pangkat *</label>
-                  <input
-                    type="text"
+                  <select
                     required
                     value={formData.pangkat}
-                    onChange={(e) => setFormData({ ...formData, pangkat: e.target.value })}
-                    placeholder="Contoh: KAPTEN"
-                    className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-800"
-                  />
+                    onChange={(e) => {
+                      const nextPangkat = e.target.value;
+                      setFormData((prev) => ({
+                        ...prev,
+                        pangkat: nextPangkat,
+                        korp: nextPangkat.startsWith('PNS') ? '' : prev.korp,
+                      }));
+                    }}
+                    className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-800 font-medium"
+                  >
+                    <option value="">-- Pilih Pangkat --</option>
+                    {formData.pangkat && !ALL_PANGKAT_OPTIONS.includes(formData.pangkat) && (
+                      <option value={formData.pangkat}>{formData.pangkat} (Data Lama)</option>
+                    )}
+                    <optgroup label="Pangkat TNI">
+                      {PANGKAT_TNI_OPTIONS.map((pangkat) => (
+                        <option key={pangkat} value={pangkat}>
+                          {pangkat}
+                        </option>
+                      ))}
+                    </optgroup>
+                    <optgroup label="Golongan PNS">
+                      {PANGKAT_PNS_OPTIONS.map((pangkat) => (
+                        <option key={pangkat} value={pangkat}>
+                          {pangkat}
+                        </option>
+                      ))}
+                    </optgroup>
+                  </select>
                 </div>
                 <div>
                   <label className="block font-bold text-slate-700 mb-1">Korp</label>
-                  <input
-                    type="text"
+                  <select
                     value={formData.korp}
                     onChange={(e) => setFormData({ ...formData, korp: e.target.value })}
-                    placeholder="Contoh: CKU / INF"
-                    className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-800"
-                  />
+                    className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-800 font-medium"
+                  >
+                    <option value="">-</option>
+                    {formData.korp && !KORP_OPTIONS.includes(formData.korp) && (
+                      <option value={formData.korp}>{formData.korp} (Data Lama)</option>
+                    )}
+                    {KORP_OPTIONS.map((korp) => (
+                      <option key={korp} value={korp}>
+                        {korp}
+                      </option>
+                    ))}
+                  </select>
                 </div>
               </div>
 
