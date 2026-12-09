@@ -262,3 +262,28 @@ export interface RekapGabunganData {
     terbilangGrandTotal: string;
   };
 }
+
+export interface PersonelExcelPreviewRow {
+  rowNumber: number;
+  nrp: string;
+  nama: string;
+  pangkat: string;
+  korp: string | null;
+  jabatan: string | null;
+  noRekening: string | null;
+  status: 'BARU' | 'UPDATE' | 'SAMA' | 'ERROR';
+  isValid: boolean;
+  errors: string[];
+}
+
+export interface PersonelExcelPreviewResponse {
+  summary: {
+    totalRows: number;
+    newCount: number;
+    updateCount: number;
+    unchangedCount: number;
+    validCount: number;
+    errorCount: number;
+  };
+  rows: PersonelExcelPreviewRow[];
+}

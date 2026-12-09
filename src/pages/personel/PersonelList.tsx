@@ -11,12 +11,14 @@ import {
   KORP_OPTIONS,
   normalizeCanonicalOption,
 } from '../../constants/personel';
-import { Search, Plus, Edit, Trash2, KeyRound, Check, X } from 'lucide-react';
+import { Search, Plus, Edit, Trash2, KeyRound, Check, X, Download, Upload } from 'lucide-react';
+import { PersonelUploadModal } from '../../components/excel/PersonelUploadModal';
 
 export const PersonelList: React.FC = () => {
   const [search, setSearch] = useState('');
   const [selectedPersonel, setSelectedPersonel] = useState<Personel | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [isAccountModalOpen, setIsAccountModalOpen] = useState(false);
   const [isEditUsernameOpen, setIsEditUsernameOpen] = useState(false);
   const [customUsername, setCustomUsername] = useState('');
@@ -46,7 +48,8 @@ export const PersonelList: React.FC = () => {
       showSuccess('Berhasil Disimpan', 'Data personel baru berhasil ditambahkan.');
     },
     onError: (err: any) => {
-      showError('Gagal Menyimpan', err.response?.data?.message);
+      const msg = err.response?.data?.message;
+      showError('Gagal Menyimpan', Array.isArray(msg) ? msg.join(', ') : msg);
     },
   });
 
@@ -59,7 +62,8 @@ export const PersonelList: React.FC = () => {
       showSuccess('Berhasil Diperbarui', 'Perubahan data personel berhasil disimpan.');
     },
     onError: (err: any) => {
-      showError('Gagal Memperbarui', err.response?.data?.message);
+      const msg = err.response?.data?.message;
+      showError('Gagal Memperbarui', Array.isArray(msg) ? msg.join(', ') : msg);
     },
   });
 
@@ -149,10 +153,32 @@ export const PersonelList: React.FC = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+
+    const nrpClean = formData.nrp.trim();
+    if (!/^\d{6,19}$/.test(nrpClean)) {
+      showError('Validasi NRP/NIP Gagal', 'NRP/NIP wajib berupa angka dengan panjang 6 hingga 19 digit.');
+      return;
+    }
+
+    const noRekClean = formData.noRekening.trim();
+    if (noRekClean && !/^\d{8,20}$/.test(noRekClean)) {
+      showError(
+        'Validasi Nomor Rekening Gagal',
+        'Nomor Rekening wajib berupa angka dengan panjang 8 hingga 20 digit.',
+      );
+      return;
+    }
+
+    const payload = {
+      ...formData,
+      nrp: nrpClean,
+      noRekening: noRekClean,
+    };
+
     if (selectedPersonel) {
-      updateMutation.mutate({ id: selectedPersonel.id, data: formData });
+      updateMutation.mutate({ id: selectedPersonel.id, data: payload });
     } else {
-      createMutation.mutate(formData);
+      createMutation.mutate(payload);
     }
   };
 
@@ -164,16 +190,36 @@ export const PersonelList: React.FC = () => {
           <h2 className="text-xl font-black text-slate-800">Master Data Personel</h2>
           <p className="text-xs text-slate-500">Kelola informasi personel kedinasan, pangkat, jabatan, dan nomor rekening</p>
         </div>
-        <button
-          onClick={() => {
-            resetForm();
-            setIsModalOpen(true);
-          }}
-          className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs flex items-center gap-2 shadow-sm transition-all cursor-pointer self-start sm:self-auto"
-        >
-          <Plus className="h-4 w-4" />
-          <span>Tambah Personel</span>
-        </button>
+
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          <button
+            onClick={() => personelApi.downloadTemplate()}
+            title="Unduh template Excel berisi seluruh data personel yang ada untuk ditambah baris baru di bawahnya"
+            className="px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold rounded-xl text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+          >
+            <Download className="h-4 w-4 text-emerald-600" />
+            <span>Download Template</span>
+          </button>
+
+          <button
+            onClick={() => setIsUploadModalOpen(true)}
+            className="px-3.5 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-xs transition-all cursor-pointer"
+          >
+            <Upload className="h-4 w-4 text-slate-950" />
+            <span>Import Excel</span>
+          </button>
+
+          <button
+            onClick={() => {
+              resetForm();
+              setIsModalOpen(true);
+            }}
+            className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs flex items-center gap-2 shadow-sm transition-all cursor-pointer"
+          >
+            <Plus className="h-4 w-4" />
+            <span>Tambah Personel</span>
+          </button>
+        </div>
       </div>
 
       {/* Filter & Search */}
@@ -304,14 +350,24 @@ export const PersonelList: React.FC = () => {
 
             <form onSubmit={handleSubmit} className="p-6 space-y-4 text-xs">
               <div>
-                <label className="block font-bold text-slate-700 mb-1">NRP / NIP *</label>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block font-bold text-slate-700">NRP / NIP *</label>
+                  <span className="text-[10px] font-mono text-slate-500">
+                    {formData.nrp.length}/19 digit (min. 6)
+                  </span>
+                </div>
                 <input
                   type="text"
+                  inputMode="numeric"
                   required
+                  minLength={6}
+                  maxLength={19}
                   value={formData.nrp}
-                  onChange={(e) => setFormData({ ...formData, nrp: e.target.value })}
-                  placeholder="Contoh: 11020034560181"
-                  className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-800"
+                  onChange={(e) =>
+                    setFormData({ ...formData, nrp: e.target.value.replace(/\D/g, '').slice(0, 19) })
+                  }
+                  placeholder="Contoh: 11020034560181 (6-19 digit angka)"
+                  className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-800 font-mono"
                 />
               </div>
 
@@ -395,13 +451,25 @@ export const PersonelList: React.FC = () => {
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Nomor Rekening Bank</label>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block font-bold text-slate-700">Nomor Rekening Bank</label>
+                  <span className="text-[10px] font-mono text-slate-500">
+                    {formData.noRekening ? `${formData.noRekening.length}/20 digit (min. 8)` : 'Opsional (8-20 digit)'}
+                  </span>
+                </div>
                 <input
                   type="text"
+                  inputMode="numeric"
+                  maxLength={20}
                   value={formData.noRekening}
-                  onChange={(e) => setFormData({ ...formData, noRekening: e.target.value })}
-                  placeholder="Nomor rekening bank payroll"
-                  className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-800"
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      noRekening: e.target.value.replace(/\D/g, '').slice(0, 20),
+                    })
+                  }
+                  placeholder="Nomor rekening bank payroll (opsional, 8-20 digit)"
+                  className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-800 font-mono"
                 />
               </div>
 
@@ -532,6 +600,19 @@ export const PersonelList: React.FC = () => {
           </div>
         </div>
       )}
+
+      {/* Modal Import Excel Massal Master Personel */}
+      <PersonelUploadModal
+        isOpen={isUploadModalOpen}
+        onClose={() => setIsUploadModalOpen(false)}
+        onPreview={(file) => personelApi.previewExcel(file)}
+        onImport={async (items) => {
+          const res = await personelApi.importBatch(items);
+          queryClient.invalidateQueries({ queryKey: ['personels'] });
+          queryClient.invalidateQueries({ queryKey: ['personel-count'] });
+          return res;
+        }}
+      />
     </div>
   );
 };

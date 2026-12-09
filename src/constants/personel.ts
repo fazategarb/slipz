@@ -51,6 +51,8 @@ export const KORP_OPTIONS: readonly string[] = [
   'Ckm',
   'Cku',
   'Caj',
+  'Czi',
+  'Kav'
 ];
 
 export function normalizeCanonicalOption(value: string, list: readonly string[]): string {

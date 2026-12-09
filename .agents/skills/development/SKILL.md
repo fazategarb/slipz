@@ -56,7 +56,8 @@ src/
 │   │   ├── AppLayout.tsx         # Sidebar responsif berbasis role, Topbar info
 │   │   └── ProtectedRoute.tsx    # Route guard multi-role (ADMIN, JURU_BAYAR, PERSONEL)
 │   ├── excel/
-│   │   └── ExcelUploadModal.tsx  # Modal dropzone file, tabel preview & status validasi
+│   │   ├── ExcelUploadModal.tsx  # Modal dropzone file, tabel preview & status validasi gaji/tunkin
+│   │   └── PersonelUploadModal.tsx # Modal upload massal Master Personel (BARU/UPDATE/SAMA/ERROR)
 │   └── print/
 │       ├── SlipGajiPrint.tsx     # Template lembar Slip Gaji resmi A4/A5
 │       ├── SlipTunkinPrint.tsx   # Template lembar Slip Tunkin resmi A4/A5
