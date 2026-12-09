@@ -50,6 +50,7 @@ export interface MasterPotongan {
   kode: string;
   kategori: KategoriPotongan;
   deskripsi?: string | null;
+  grup?: string | null;
   urutan: number;
   isActive: boolean;
 }
@@ -94,6 +95,7 @@ export interface InstansiSetting {
   alamat?: string;
   telepon?: string;
   logoUrl?: string;
+  ttdUrl?: string | null;
   kotaTtd: string;
   namaBendahara: string;
   pangkatBendahara: string;
@@ -125,6 +127,7 @@ export interface SlipData {
     masterPotonganId: string;
     nama: string;
     kode: string;
+    grup?: string | null;
     nominal: number;
   }>;
   totalPotongan: number;

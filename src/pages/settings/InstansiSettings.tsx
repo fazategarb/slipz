@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { settingsApi } from '../../api/settings.api';
 import { confirmAction, showSuccess, showError, showToast } from '../../utils/alert';
-import { Save, UserPlus } from 'lucide-react';
+import { Save, UserPlus, Upload, Trash2 } from 'lucide-react';
 
 export const InstansiSettings: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'KOP' | 'USERS'>('KOP');
@@ -31,6 +31,7 @@ export const InstansiSettings: React.FC = () => {
     namaInstansi: '',
     alamat: '',
     telepon: '',
+    ttdUrl: '',
     kotaTtd: '',
     namaBendahara: '',
     pangkatBendahara: '',
@@ -45,6 +46,7 @@ export const InstansiSettings: React.FC = () => {
         namaInstansi: setting.namaInstansi || '',
         alamat: setting.alamat || '',
         telepon: setting.telepon || '',
+        ttdUrl: setting.ttdUrl || '',
         kotaTtd: setting.kotaTtd || '',
         namaBendahara: setting.namaBendahara || '',
         pangkatBendahara: setting.pangkatBendahara || '',
@@ -53,6 +55,22 @@ export const InstansiSettings: React.FC = () => {
       });
     }
   }, [setting]);
+
+  const handleTtdUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 500 * 1024) {
+      showError('Ukuran Terlalu Besar', 'Ukuran file gambar tanda tangan maksimal 500 KB.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setFormData((prev) => ({ ...prev, ttdUrl: reader.result as string }));
+      }
+    };
+    reader.readAsDataURL(file);
+  };
 
   const updateSettingMutation = useMutation({
     mutationFn: (data: any) => settingsApi.updateSetting(data),
@@ -253,6 +271,47 @@ export const InstansiSettings: React.FC = () => {
                 onChange={(e) => setFormData({ ...formData, jabatanBendahara: e.target.value })}
                 className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500"
               />
+            </div>
+
+            <div>
+              <label className="block font-bold text-slate-700 mb-1">
+                Gambar Tanda Tangan Digital (Opsional)
+              </label>
+              <div className="flex items-center gap-4 p-3 bg-slate-50 border border-slate-200 rounded-xl">
+                {formData.ttdUrl ? (
+                  <div className="flex items-center gap-3">
+                    <div className="bg-white border border-slate-200 rounded-lg p-2">
+                      <img
+                        src={formData.ttdUrl}
+                        alt="Preview Tanda Tangan"
+                        className="h-14 max-w-[160px] object-contain"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setFormData((prev) => ({ ...prev, ttdUrl: '' }))}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-lg transition-colors cursor-pointer"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" /> Hapus
+                    </button>
+                  </div>
+                ) : (
+                  <p className="text-[11px] text-slate-400 italic">
+                    Belum ada gambar tanda tangan (kosongkan bila menggunakan tanda tangan basah)
+                  </p>
+                )}
+
+                <label className="ml-auto inline-flex items-center gap-1.5 px-3 py-2 bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg font-bold text-[11px] cursor-pointer transition-colors">
+                  <Upload className="h-3.5 w-3.5" />
+                  <span>{formData.ttdUrl ? 'Ganti Gambar' : 'Upload PNG/JPG'}</span>
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    onChange={handleTtdUpload}
+                    className="hidden"
+                  />
+                </label>
+              </div>
             </div>
           </div>
 

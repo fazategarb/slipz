@@ -1,6 +1,7 @@
 export const PANGKAT_TNI_OPTIONS: readonly string[] = [
   'Kolonel',
   'Letkol',
+  'Mayor',
   'Kapten',
   'Lettu',
   'Letda',

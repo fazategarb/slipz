@@ -150,7 +150,18 @@ export const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children })
         <div className="p-4 border-t border-slate-100 bg-slate-50/80">
           <div className="flex items-center justify-between">
             <div className="overflow-hidden">
-              <p className="text-xs font-bold text-slate-800 truncate">{user?.username}</p>
+              <p className="text-xs font-bold text-slate-800 truncate">
+                {(() => {
+                  const rawUsername = user?.username || '';
+                  const isNumericNrp =
+                    rawUsername === user?.personel?.nrp || /^\d+$/.test(rawUsername);
+                  if (!isNumericNrp && rawUsername) return rawUsername;
+                  if (user?.personel?.nama) {
+                    return user.personel.nama.trim().split(/\s+/)[0];
+                  }
+                  return rawUsername || '-';
+                })()}
+              </p>
               <span className="inline-block px-2 py-0.5 text-[9px] font-black uppercase rounded bg-amber-100 text-amber-800 border border-amber-300">
                 {user?.role}
               </span>

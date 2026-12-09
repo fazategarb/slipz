@@ -18,6 +18,8 @@ export const PersonelList: React.FC = () => {
   const [selectedPersonel, setSelectedPersonel] = useState<Personel | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isAccountModalOpen, setIsAccountModalOpen] = useState(false);
+  const [isEditUsernameOpen, setIsEditUsernameOpen] = useState(false);
+  const [customUsername, setCustomUsername] = useState('');
   const [tempPassword, setTempPassword] = useState('');
   const [formData, setFormData] = useState({
     nrp: '',
@@ -73,16 +75,38 @@ export const PersonelList: React.FC = () => {
   });
 
   const createAccountMutation = useMutation({
-    mutationFn: ({ personelId, password }: { personelId: string; password?: string }) =>
-      settingsApi.createForPersonel(personelId, password),
+    mutationFn: ({
+      personelId,
+      password,
+      username,
+    }: {
+      personelId: string;
+      password?: string;
+      username?: string;
+    }) => settingsApi.createForPersonel(personelId, password, username),
     onSuccess: (res: any) => {
       queryClient.invalidateQueries({ queryKey: ['personels'] });
       setIsAccountModalOpen(false);
+      setCustomUsername('');
       setTempPassword('');
       showCredentials('Akun Login Berhasil Dibuat', res.user.username, res.initialPassword);
     },
     onError: (err: any) => {
       showError('Gagal Membuat Akun', err.response?.data?.message || 'Gagal membuat akun');
+    },
+  });
+
+  const updateUsernameMutation = useMutation({
+    mutationFn: ({ userId, username }: { userId: string; username: string }) =>
+      settingsApi.updateUsername(userId, username),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['personels'] });
+      setIsEditUsernameOpen(false);
+      setCustomUsername('');
+      showSuccess('Username Diperbarui', 'Username login personel berhasil diubah.');
+    },
+    onError: (err: any) => {
+      showError('Gagal Mengubah Username', err.response?.data?.message || 'Gagal mengubah username');
     },
   });
 
@@ -200,13 +224,33 @@ export const PersonelList: React.FC = () => {
                     <td className="p-3.5 font-mono text-slate-700">{p.noRekening || '-'}</td>
                     <td className="p-3.5 text-center">
                       {p.user ? (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                          <Check className="h-3 w-3" /> Aktif
-                        </span>
+                        <div className="inline-flex items-center gap-1.5">
+                          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                            <Check className="h-3 w-3" /> {p.user.username}
+                          </span>
+                          <button
+                            onClick={() => {
+                              setSelectedPersonel(p);
+                              setCustomUsername(p.user?.username || '');
+                              setIsEditUsernameOpen(true);
+                            }}
+                            title="Ubah Username Login"
+                            className="p-1 text-slate-400 hover:text-emerald-700 hover:bg-emerald-50 rounded transition-colors cursor-pointer"
+                          >
+                            <Edit className="h-3 w-3" />
+                          </button>
+                        </div>
                       ) : (
                         <button
                           onClick={() => {
                             setSelectedPersonel(p);
+                            const suggested = p.nama
+                              .trim()
+                              .split(/\s+/)[0]
+                              .toLowerCase()
+                              .replace(/[^a-z0-9._-]/g, '');
+                            setCustomUsername(suggested || p.nrp);
+                            setTempPassword('');
                             setIsAccountModalOpen(true);
                           }}
                           className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-900 hover:text-amber-950 bg-amber-100 hover:bg-amber-200 border border-amber-300 px-2.5 py-1 rounded-lg transition-colors cursor-pointer shadow-2xs"
@@ -389,8 +433,19 @@ export const PersonelList: React.FC = () => {
             <h3 className="font-bold text-slate-800 text-sm">Aktivasi Akun Login Personel</h3>
             <p className="text-slate-500">
               Buatkan akun mandiri untuk <span className="font-bold text-slate-800">{selectedPersonel.nama}</span>.
-              Username otomatis menggunakan NRP ({selectedPersonel.nrp}).
+              Personel tetap bisa login memakai Username ini atau NRP ({selectedPersonel.nrp}).
             </p>
+
+            <div>
+              <label className="block font-bold text-slate-700 mb-1">Username *</label>
+              <input
+                type="text"
+                value={customUsername}
+                onChange={(e) => setCustomUsername(e.target.value)}
+                placeholder="Contoh: prasetyo"
+                className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            </div>
 
             <div>
               <label className="block font-bold text-slate-700 mb-1">Password Awal (Opsional)</label>
@@ -399,7 +454,7 @@ export const PersonelList: React.FC = () => {
                 value={tempPassword}
                 onChange={(e) => setTempPassword(e.target.value)}
                 placeholder="Kosongkan untuk memakai default (NRP)"
-                className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
               />
             </div>
 
@@ -407,7 +462,7 @@ export const PersonelList: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsAccountModalOpen(false)}
-                className="px-3 py-1.5 font-semibold text-slate-600 hover:bg-slate-100 rounded-lg"
+                className="px-3 py-1.5 font-semibold text-slate-600 hover:bg-slate-100 rounded-lg cursor-pointer"
               >
                 Batal
               </button>
@@ -416,13 +471,62 @@ export const PersonelList: React.FC = () => {
                 onClick={() =>
                   createAccountMutation.mutate({
                     personelId: selectedPersonel.id,
+                    username: customUsername.trim() || undefined,
                     password: tempPassword || undefined,
                   })
                 }
                 disabled={createAccountMutation.isPending}
-                className="px-4 py-1.5 font-bold bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg shadow-sm"
+                className="px-4 py-1.5 font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg shadow-sm cursor-pointer"
               >
                 Aktifkan Akun
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Ubah Username Personel */}
+      {isEditUsernameOpen && selectedPersonel?.user && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+          <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm overflow-hidden p-6 text-xs space-y-4">
+            <h3 className="font-bold text-slate-800 text-sm">Ubah Username Personel</h3>
+            <p className="text-slate-500">
+              Atur username tampilan &amp; login untuk{' '}
+              <span className="font-bold text-slate-800">{selectedPersonel.nama}</span>.
+            </p>
+
+            <div>
+              <label className="block font-bold text-slate-700 mb-1">Username Baru *</label>
+              <input
+                type="text"
+                value={customUsername}
+                onChange={(e) => setCustomUsername(e.target.value)}
+                placeholder="Masukkan username baru"
+                className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setIsEditUsernameOpen(false)}
+                className="px-3 py-1.5 font-semibold text-slate-600 hover:bg-slate-100 rounded-lg cursor-pointer"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!customUsername.trim() || !selectedPersonel.user) return;
+                  updateUsernameMutation.mutate({
+                    userId: selectedPersonel.user.id,
+                    username: customUsername.trim(),
+                  });
+                }}
+                disabled={updateUsernameMutation.isPending || !customUsername.trim()}
+                className="px-4 py-1.5 font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg shadow-sm cursor-pointer disabled:opacity-50"
+              >
+                Simpan Username
               </button>
             </div>
           </div>

@@ -22,8 +22,13 @@ export const settingsApi = {
     return res.data;
   },
 
-  createForPersonel: async (personelId: string, password?: string) => {
-    const res = await api.post('/users/create-for-personel', { personelId, password });
+  createForPersonel: async (personelId: string, password?: string, username?: string) => {
+    const res = await api.post('/users/create-for-personel', { personelId, password, username });
+    return res.data;
+  },
+
+  updateUsername: async (id: string, username: string) => {
+    const res = await api.patch(`/users/${id}/username`, { username });
     return res.data;
   },
 

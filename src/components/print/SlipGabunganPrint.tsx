@@ -1,230 +1,336 @@
 import React from 'react';
 import type { SlipGabunganData } from '../../types';
+import {
+  formatSlipAccounting,
+  getBulanTitle,
+  getBulanUpper,
+  groupPotonganWithNumbers,
+} from '../../utils/slipFormat';
 
 interface SlipGabunganPrintProps {
   slips: SlipGabunganData[];
 }
 
 export const SlipGabunganPrint: React.FC<SlipGabunganPrintProps> = ({ slips }) => {
-  const formatRupiah = (val: number) => {
-    return new Intl.NumberFormat('id-ID', {
-      style: 'currency',
-      currency: 'IDR',
-      maximumFractionDigits: 0,
-    }).format(val);
-  };
-
-  const getBulanNama = (bulan: number) => {
-    const namaBulan = [
-      'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-      'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
-    ];
-    return namaBulan[bulan - 1] || '';
-  };
-
   return (
     <div className="print-container">
-      {slips.map((slip, idx) => (
-        <div
-          key={slip.id || idx}
-          className="print-page bg-white p-7 max-w-4xl mx-auto border border-slate-300 shadow-sm mb-8 print:border-none print:shadow-none print:mb-0 print:p-0"
-        >
-          {/* KOP SURAT KEDINASAN */}
-          <div className="border-b-2 border-slate-900 pb-3 mb-3 text-center relative">
-            <h2 className="text-xs font-bold tracking-wider uppercase text-slate-800">
-              {slip.instansi?.namaSatuan || 'SATUAN KERJA KEDINASAN'}
-            </h2>
-            <h1 className="text-sm font-extrabold tracking-wide uppercase text-slate-900 mt-0.5">
-              {slip.instansi?.namaInstansi || 'MARKAS BESAR DINAS KEUANGAN'}
-            </h1>
-            <p className="text-[10px] text-slate-600 mt-0.5">
-              {slip.instansi?.alamat || 'Jl. Protokol Kedinasan No. 1'}
-              {slip.instansi?.telepon ? ` | Telp: ${slip.instansi.telepon}` : ''}
-            </p>
-          </div>
+      {slips.map((slip, idx) => {
+        const gajiKotor = Number(slip.gaji.gajiKotor || 0);
+        const totalPotGaji = Number(slip.gaji.totalPotongan || 0);
+        const tunkinKotor = Number(slip.tunkin.tunkinKotor || 0);
+        const totalPotTunkin = Number(slip.tunkin.totalPotongan || 0);
 
-          {/* JUDUL SLIP */}
-          <div className="text-center my-3">
-            <h3 className="text-sm font-black tracking-wider uppercase underline">
-              SLIP PENGGAJIAN GABUNGAN (GAJI DAN TUNJANGAN KINERJA)
-            </h3>
-            <p className="text-[11px] font-semibold uppercase text-slate-700 mt-0.5">
-              PERIODE: {getBulanNama(slip.periode.bulan)} {slip.periode.tahun}
-            </p>
-          </div>
+        const grandTotalKotor = gajiKotor + tunkinKotor;
+        const grandTotalPotongan = totalPotGaji + totalPotTunkin;
+        const grandTotalBersih = grandTotalKotor - grandTotalPotongan;
 
-          {/* BIODATA PERSONEL */}
-          <div className="grid grid-cols-2 gap-x-6 gap-y-1 text-[11px] mb-4 bg-slate-50 p-2.5 rounded border border-slate-200">
-            <div className="flex">
-              <span className="w-28 font-semibold text-slate-600">NRP / NIP</span>
-              <span className="font-bold text-slate-900">: {slip.personel.nrp}</span>
-            </div>
-            <div className="flex">
-              <span className="w-28 font-semibold text-slate-600">Nama Personel</span>
-              <span className="font-bold text-slate-900">: {slip.personel.nama}</span>
-            </div>
-            <div className="flex">
-              <span className="w-28 font-semibold text-slate-600">Pangkat / Korp</span>
-              <span className="text-slate-800">
-                : {slip.personel.pangkat} {slip.personel.korp ? `(${slip.personel.korp})` : ''}
-              </span>
-            </div>
-            <div className="flex">
-              <span className="w-28 font-semibold text-slate-600">Jabatan</span>
-              <span className="text-slate-800">: {slip.personel.jabatan || '-'}</span>
-            </div>
-            <div className="flex">
-              <span className="w-28 font-semibold text-slate-600">No. Rekening</span>
-              <span className="text-slate-800">: {slip.personel.noRekening || '-'}</span>
-            </div>
-          </div>
+        const gajiSections = groupPotonganWithNumbers(slip.gaji.potongan || []);
+        const gajiCount = slip.gaji.potongan?.length || 0;
+        const tunkinSections = groupPotonganWithNumbers(slip.tunkin.potongan || []).map((sec) => ({
+          ...sec,
+          items: sec.items.map((item) => ({ ...item, no: item.no + gajiCount })),
+        }));
 
-          {/* BAGIAN RINCIAN GAJI & TUNKIN (BERDAMPINGAN DUA KOLOM) */}
-          <div className="grid grid-cols-2 gap-3 text-[11px] mb-4">
-            {/* 1. SEKSI GAJI INDUK */}
-            <div className="border border-slate-300 rounded overflow-hidden flex flex-col justify-between">
-              <div>
-                <div className="bg-slate-800 text-white font-bold px-3 py-1.5 flex justify-between items-center text-xs">
-                  <span>I. GAJI INDUK</span>
-                  <span>{formatRupiah(slip.gaji.gajiKotor)}</span>
-                </div>
-                <div className="p-2.5 space-y-1.5">
-                  <div className="flex justify-between py-0.5 border-b border-dashed border-slate-200 text-slate-600">
-                    <span>Gaji Kotor</span>
-                    <span className="font-medium text-slate-800">{formatRupiah(slip.gaji.gajiKotor)}</span>
+        const pangkatDisplay = [
+          slip.personel.pangkat?.toUpperCase(),
+          slip.personel.korp && slip.personel.korp !== '-'
+            ? slip.personel.korp.toUpperCase()
+            : '',
+        ]
+          .filter(Boolean)
+          .join('   ');
+
+        return (
+          <div
+            key={slip.id || idx}
+            className="print-page bg-white text-black max-w-[700px] mx-auto mb-8 shadow-sm border border-slate-300 p-6 print:border-none print:shadow-none print:mb-0 print:p-2 font-sans"
+          >
+            <div className="border border-black px-5 py-4 text-[11px] leading-[1.35]">
+              {/* KOP KIRI ATAS */}
+              <div className="mb-3">
+                <div className="inline-block text-center border-b border-black pb-0.5 px-1">
+                  <div className="uppercase tracking-wide font-normal text-[10.5px]">
+                    {slip.instansi?.namaSatuan || 'INFORMASI DAN PENGOLAHAN DATA'}
                   </div>
+                  <div className="uppercase tracking-wide font-normal text-[10.5px]">
+                    {slip.instansi?.namaInstansi || 'JURU BAYAR'}
+                  </div>
+                </div>
+              </div>
 
-                  <p className="font-bold text-[10px] text-slate-500 uppercase tracking-wider pt-1">
-                    Daftar Potongan Gaji:
-                  </p>
-                  {slip.gaji.potongan.length > 0 ? (
-                    slip.gaji.potongan.map((p) => (
-                      <div key={p.id} className="flex justify-between py-0.5 text-slate-600">
-                        <span className="truncate pr-2">
-                          • {p.nama} <span className="text-[9px] text-slate-400">({p.kode})</span>
-                        </span>
-                        <span className="font-mono text-rose-600 shrink-0">
-                          {formatRupiah(p.nominal)}
-                        </span>
-                      </div>
+              {/* JUDUL SLIP */}
+              <div className="text-center font-bold text-[12px] tracking-wide uppercase my-2.5">
+                SLIP GAJI &amp; TUNJANGAN KINERJA
+              </div>
+
+              {/* BIODATA PERSONEL */}
+              <table className="w-full text-[11px] border-collapse mb-1.5">
+                <tbody>
+                  <tr>
+                    <td className="w-40 py-[1px] uppercase">PEMBAYARAN BULAN</td>
+                    <td className="w-3 text-center">:</td>
+                    <td className="uppercase">
+                      {getBulanUpper(slip.periode.bulan)} {slip.periode.tahun}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="py-[1px] uppercase">NAMA</td>
+                    <td className="text-center">:</td>
+                    <td className="uppercase">{slip.personel.nama}</td>
+                  </tr>
+                  <tr>
+                    <td className="py-[1px] uppercase">PANGKAT/GOL</td>
+                    <td className="text-center">:</td>
+                    <td className="uppercase whitespace-pre">{pangkatDisplay}</td>
+                  </tr>
+                  <tr>
+                    <td className="py-[1px] uppercase">NRP/NIP</td>
+                    <td className="text-center">:</td>
+                    <td>{slip.personel.nrp}</td>
+                  </tr>
+                  <tr>
+                    <td className="py-[1px] uppercase">NO. REKENING</td>
+                    <td className="text-center">:</td>
+                    <td>{slip.personel.noRekening || '-'}</td>
+                  </tr>
+                </tbody>
+              </table>
+
+              {/* GARIS PEMBATAS GANDA */}
+              <div className="border-t-[1.5px] border-b-[1.5px] border-black h-[4px] my-2" />
+
+              {/* I. PERINCIAN POTONGAN GAJI & TUNKIN */}
+              <table className="w-full text-[11px] border-collapse">
+                <tbody>
+                  <tr>
+                    <td className="w-5 font-normal py-[1px]">I.</td>
+                    <td colSpan={2} className="uppercase py-[1px]">
+                      PERINCIAN POTONGAN
+                    </td>
+                    <td className="w-3 text-center">:</td>
+                    <td className="w-7" />
+                    <td className="w-24" />
+                  </tr>
+
+                  {/* Sub-bagian Potongan Gaji */}
+                  <tr>
+                    <td />
+                    <td colSpan={5} className="pt-1.5 pb-0.5 uppercase font-bold underline">
+                      POTONGAN GAJI
+                    </td>
+                  </tr>
+                  {gajiSections.length > 0 ? (
+                    gajiSections.map((section, sIdx) => (
+                      <React.Fragment key={`gaji-${section.grup || sIdx}`}>
+                        {section.grup && (
+                          <tr>
+                            <td />
+                            <td colSpan={5} className="pt-1 pb-0.5 uppercase font-normal">
+                              {section.grup}
+                            </td>
+                          </tr>
+                        )}
+                        {section.items.map((item) => (
+                          <tr key={`gaji-item-${item.id || item.masterPotonganId}`}>
+                            <td />
+                            <td className="w-7 text-right pr-2 py-[1px] tabular-nums">
+                              {item.no}
+                            </td>
+                            <td className="py-[1px] uppercase">{item.nama}</td>
+                            <td className="text-center py-[1px]">:</td>
+                            <td className="pl-1 py-[1px]">Rp</td>
+                            <td className="text-right py-[1px] tabular-nums">
+                              {formatSlipAccounting(item.nominal)}
+                            </td>
+                          </tr>
+                        ))}
+                      </React.Fragment>
                     ))
                   ) : (
-                    <div className="text-slate-400 italic text-[10px] py-0.5">
-                      Tidak ada potongan gaji
-                    </div>
+                    <tr>
+                      <td />
+                      <td colSpan={5} className="py-1 italic text-slate-500">
+                        Tidak ada potongan gaji aktif
+                      </td>
+                    </tr>
                   )}
-                </div>
-              </div>
 
-              <div className="bg-slate-100 p-2.5 border-t border-slate-300 space-y-1">
-                <div className="flex justify-between text-rose-700 font-semibold text-[10px]">
-                  <span>Total Potongan Gaji:</span>
-                  <span>- {formatRupiah(slip.gaji.totalPotongan)}</span>
-                </div>
-                <div className="flex justify-between text-slate-900 font-bold border-t border-slate-200 pt-1">
-                  <span>Gaji Bersih:</span>
-                  <span className="text-emerald-700">{formatRupiah(slip.gaji.gajiBersih)}</span>
-                </div>
-              </div>
-            </div>
-
-            {/* 2. SEKSI TUNJANGAN KINERJA */}
-            <div className="border border-slate-300 rounded overflow-hidden flex flex-col justify-between">
-              <div>
-                <div className="bg-teal-800 text-white font-bold px-3 py-1.5 flex justify-between items-center text-xs">
-                  <span>II. TUNJANGAN KINERJA</span>
-                  <span>{formatRupiah(slip.tunkin.tunkinKotor)}</span>
-                </div>
-                <div className="p-2.5 space-y-1.5">
-                  <div className="flex justify-between py-0.5 border-b border-dashed border-slate-200 text-slate-600">
-                    <span>Tunkin Kotor</span>
-                    <span className="font-medium text-slate-800">{formatRupiah(slip.tunkin.tunkinKotor)}</span>
-                  </div>
-
-                  <p className="font-bold text-[10px] text-slate-500 uppercase tracking-wider pt-1">
-                    Daftar Potongan Tunkin:
-                  </p>
-                  {slip.tunkin.potongan.length > 0 ? (
-                    slip.tunkin.potongan.map((p) => (
-                      <div key={p.id} className="flex justify-between py-0.5 text-slate-600">
-                        <span className="truncate pr-2">
-                          • {p.nama} <span className="text-[9px] text-slate-400">({p.kode})</span>
-                        </span>
-                        <span className="font-mono text-rose-600 shrink-0">
-                          {formatRupiah(p.nominal)}
-                        </span>
-                      </div>
+                  {/* Sub-bagian Potongan Tunkin */}
+                  <tr>
+                    <td />
+                    <td colSpan={5} className="pt-2 pb-0.5 uppercase font-bold underline">
+                      POTONGAN TUNJANGAN KINERJA (TUNKIN)
+                    </td>
+                  </tr>
+                  {tunkinSections.length > 0 ? (
+                    tunkinSections.map((section, sIdx) => (
+                      <React.Fragment key={`tunkin-${section.grup || sIdx}`}>
+                        {section.grup && (
+                          <tr>
+                            <td />
+                            <td colSpan={5} className="pt-1 pb-0.5 uppercase font-normal">
+                              {section.grup}
+                            </td>
+                          </tr>
+                        )}
+                        {section.items.map((item) => (
+                          <tr key={`tunkin-item-${item.id || item.masterPotonganId}`}>
+                            <td />
+                            <td className="w-7 text-right pr-2 py-[1px] tabular-nums">
+                              {item.no}
+                            </td>
+                            <td className="py-[1px] uppercase">{item.nama}</td>
+                            <td className="text-center py-[1px]">:</td>
+                            <td className="pl-1 py-[1px]">Rp</td>
+                            <td className="text-right py-[1px] tabular-nums">
+                              {formatSlipAccounting(item.nominal)}
+                            </td>
+                          </tr>
+                        ))}
+                      </React.Fragment>
                     ))
                   ) : (
-                    <div className="text-slate-400 italic text-[10px] py-0.5">
-                      Tidak ada potongan tunkin
-                    </div>
+                    <tr>
+                      <td />
+                      <td colSpan={5} className="py-1 italic text-slate-500">
+                        Tidak ada potongan tunkin aktif
+                      </td>
+                    </tr>
                   )}
-                </div>
-              </div>
 
-              <div className="bg-slate-100 p-2.5 border-t border-slate-300 space-y-1">
-                <div className="flex justify-between text-rose-700 font-semibold text-[10px]">
-                  <span>Total Potongan Tunkin:</span>
-                  <span>- {formatRupiah(slip.tunkin.totalPotongan)}</span>
-                </div>
-                <div className="flex justify-between text-slate-900 font-bold border-t border-slate-200 pt-1">
-                  <span>Tunkin Bersih:</span>
-                  <span className="text-teal-700">{formatRupiah(slip.tunkin.tunkinBersih)}</span>
+                  <tr>
+                    <td colSpan={6} className="h-3" />
+                  </tr>
+
+                  {/* JUMLAH POTONGAN SELURUHNYA */}
+                  <tr className="font-bold">
+                    <td />
+                    <td />
+                    <td colSpan={2} className="py-1 pr-2 tracking-tight">
+                      <div className="flex items-baseline overflow-hidden">
+                        <span className="shrink-0 uppercase">* JUMLAH POTONGAN SELURUHNYA</span>
+                        <span className="flex-1 border-b border-dotted border-black mx-1" />
+                      </div>
+                    </td>
+                    <td className="pl-1 py-1 border-t border-black border-b-[3px] border-double border-black">
+                      Rp
+                    </td>
+                    <td className="text-right py-1 pr-0.5 tabular-nums border-t border-black border-b-[3px] border-double border-black">
+                      {formatSlipAccounting(grandTotalPotongan)}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+
+              {/* II. PEMINDAHAN BUKUAN KE BANK */}
+              <table className="w-full text-[11px] border-collapse mt-3">
+                <tbody>
+                  <tr>
+                    <td className="w-5 py-[1px]">II</td>
+                    <td className="uppercase py-[1px]">PEMINDAHAN BUKUAN KE BANK</td>
+                    <td className="w-3 text-center py-[1px]">:</td>
+                    <td className="w-7" />
+                    <td className="w-24" />
+                  </tr>
+                  <tr>
+                    <td />
+                    <td className="py-[1px] pl-4 uppercase">1. GAJI KOTOR</td>
+                    <td className="text-center py-[1px]">:</td>
+                    <td className="pl-1 py-[1px]">Rp</td>
+                    <td className="text-right py-[1px] tabular-nums">
+                      {formatSlipAccounting(gajiKotor)}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td />
+                    <td className="py-[1px] pl-4 uppercase">2. TUNKIN KOTOR</td>
+                    <td className="text-center py-[1px]">:</td>
+                    <td className="pl-1 py-[1px]">Rp</td>
+                    <td className="text-right py-[1px] tabular-nums">
+                      {formatSlipAccounting(tunkinKotor)}
+                    </td>
+                  </tr>
+                  <tr className="font-bold">
+                    <td />
+                    <td className="py-[1px] pl-1 uppercase">A. JUMLAH PENERIMAAN KOTOR</td>
+                    <td className="text-center py-[1px]">:</td>
+                    <td className="pl-1 py-[1px]">Rp</td>
+                    <td className="text-right py-[1px] tabular-nums">
+                      {formatSlipAccounting(grandTotalKotor)}
+                    </td>
+                  </tr>
+                  <tr className="font-bold">
+                    <td />
+                    <td className="py-[1px] pl-1 uppercase">B. JUMLAH POTONGAN (GAJI + TUNKIN)</td>
+                    <td className="text-center py-[1px]">:</td>
+                    <td className="pl-1 py-[1px] border-b-[3px] border-double border-black">
+                      Rp
+                    </td>
+                    <td className="text-right py-[1px] tabular-nums border-b-[3px] border-double border-black">
+                      {formatSlipAccounting(grandTotalPotongan)}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td colSpan={5} className="h-1.5" />
+                  </tr>
+                  <tr className="font-bold">
+                    <td />
+                    <td className="py-[1px] pl-1 uppercase">C. JUMLAH TOTAL YANG DITRANSFER</td>
+                    <td className="text-center py-[1px]">:</td>
+                    <td className="pl-1 py-[1px]">Rp</td>
+                    <td className="text-right py-[1px] tabular-nums">
+                      {formatSlipAccounting(grandTotalBersih)}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td colSpan={5} className="h-1.5" />
+                  </tr>
+                  <tr className="font-bold">
+                    <td />
+                    <td colSpan={2} className="py-1 pl-6 uppercase">
+                      * JUMLAH PENERIMAAN
+                    </td>
+                    <td className="pl-1 py-1 border-t border-black border-b-[3px] border-double border-black">
+                      Rp
+                    </td>
+                    <td className="text-right py-1 tabular-nums border-t border-black border-b-[3px] border-double border-black">
+                      {formatSlipAccounting(grandTotalBersih)}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+
+              {/* BLOK TANDA TANGAN JURU BAYAR */}
+              <div className="flex justify-end mt-5">
+                <div className="w-60 text-center text-[11px] leading-[1.3]">
+                  <p>
+                    {slip.instansi?.kotaTtd || 'Semarang'}, 01 {getBulanTitle(slip.periode.bulan)}{' '}
+                    {slip.periode.tahun}
+                  </p>
+                  <p>{slip.instansi?.jabatanBendahara || 'Juru Bayar'}</p>
+
+                  {slip.instansi?.ttdUrl ? (
+                    <div className="h-14 flex items-center justify-center my-0.5">
+                      <img
+                        src={slip.instansi.ttdUrl}
+                        alt="Tanda Tangan Juru Bayar"
+                        className="max-h-14 max-w-[160px] object-contain"
+                      />
+                    </div>
+                  ) : (
+                    <div className="h-14" />
+                  )}
+
+                  <p>{slip.instansi?.namaBendahara || 'BENDAHARA'}</p>
+                  <p>
+                    {slip.instansi?.pangkatBendahara || ''} NRP {slip.instansi?.nrpBendahara || '-'}
+                  </p>
                 </div>
               </div>
             </div>
           </div>
-
-          {/* GRAND TOTAL SUMMARY BOX */}
-          <div className="border-2 border-slate-900 rounded-lg p-3 bg-slate-50 mb-4">
-            <div className="grid grid-cols-3 gap-2 text-xs pb-2 border-b border-slate-300 text-center">
-              <div>
-                <span className="block text-[10px] text-slate-500 font-semibold">Total Kotor (Gaji + Tunkin)</span>
-                <span className="font-bold text-slate-800">{formatRupiah(slip.grandTotalKotor)}</span>
-              </div>
-              <div>
-                <span className="block text-[10px] text-slate-500 font-semibold">Total Seluruh Potongan</span>
-                <span className="font-bold text-rose-600">- {formatRupiah(slip.grandTotalPotongan)}</span>
-              </div>
-              <div className="bg-slate-900 text-white rounded p-1.5">
-                <span className="block text-[9px] uppercase font-bold text-slate-300">Total Bersih Diterima</span>
-                <span className="text-sm font-black text-emerald-400">{formatRupiah(slip.grandTotalBersih)}</span>
-              </div>
-            </div>
-
-            {/* TERBILANG */}
-            <div className="pt-2 text-[11px] text-slate-700 flex items-start gap-1">
-              <span className="font-bold shrink-0">Terbilang:</span>
-              <span className="italic font-medium text-slate-800"># {slip.terbilang} #</span>
-            </div>
-          </div>
-
-          {/* TANDA TANGAN BENDAHARA */}
-          <div className="flex justify-between items-end text-xs pt-2">
-            <div className="text-[10px] text-slate-400">
-              <p>Dicetak otomatis melalui Aplikasi Slipz</p>
-              <p>Waktu Cetak: {new Date().toLocaleDateString('id-ID', { dateStyle: 'long' })}</p>
-            </div>
-
-            <div className="text-center w-56">
-              <p className="text-slate-700 text-[11px]">
-                {slip.instansi?.kotaTtd || 'Jakarta'}, {new Date().toLocaleDateString('id-ID', { dateStyle: 'long' })}
-              </p>
-              <p className="text-slate-800 font-bold uppercase text-[11px] mt-0.5">
-                {slip.instansi?.jabatanBendahara || 'Bendahara Pengeluaran'}
-              </p>
-              <div className="h-14"></div>
-              <p className="font-extrabold text-slate-900 underline text-xs">
-                {slip.instansi?.namaBendahara || 'Nama Bendahara'}
-              </p>
-              <p className="text-slate-600 text-[10px]">
-                {slip.instansi?.pangkatBendahara || 'Pangkat'} NRP {slip.instansi?.nrpBendahara || '-'}
-              </p>
-            </div>
-          </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 };

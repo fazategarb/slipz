@@ -47,7 +47,8 @@ src/
 ├── contexts/
 │   └── AuthContext.tsx           # State user, role, token, login, logout, refreshSession, 24h tracking
 ├── utils/
-│   └── alert.ts                  # Wrapper SweetAlert2 terpusat (konfirmasi, toast, error, kredensial)
+│   ├── alert.ts                  # Wrapper SweetAlert2 terpusat (konfirmasi, toast, error, kredensial)
+│   └── slipFormat.ts             # Format akuntansi slip (Rp -, Rp (xxx)) & pengelompokan potongan
 ├── components/
 │   ├── auth/
 │   │   └── SessionTimeoutWatcher.tsx # Pengawas idle 30 menit (countdown 20 dtk) & batas 24 jam

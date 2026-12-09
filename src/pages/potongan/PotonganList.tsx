@@ -14,6 +14,7 @@ export const PotonganList: React.FC = () => {
     kode: '',
     kategori: 'GAJI' as KategoriPotongan,
     deskripsi: '',
+    grup: '',
     urutan: 0,
   });
 
@@ -68,6 +69,7 @@ export const PotonganList: React.FC = () => {
       kode: '',
       kategori: activeTab,
       deskripsi: '',
+      grup: '',
       urutan: 0,
     });
   };
@@ -79,6 +81,7 @@ export const PotonganList: React.FC = () => {
       kode: p.kode,
       kategori: p.kategori,
       deskripsi: p.deskripsi || '',
+      grup: p.grup || '',
       urutan: p.urutan || 0,
     });
     setIsModalOpen(true);
@@ -159,6 +162,7 @@ export const PotonganList: React.FC = () => {
               <th className="p-3.5 w-16 text-center">Urutan</th>
               <th className="p-3.5 w-28">Kode</th>
               <th className="p-3.5">Nama Jenis Potongan</th>
+              <th className="p-3.5">Kelompok Slip</th>
               <th className="p-3.5">Kategori</th>
               <th className="p-3.5">Deskripsi</th>
               <th className="p-3.5 text-right w-24">Aksi</th>
@@ -167,7 +171,7 @@ export const PotonganList: React.FC = () => {
           <tbody className="divide-y divide-slate-100">
             {isLoading ? (
               <tr>
-                <td colSpan={6} className="p-8 text-center text-slate-400">
+                <td colSpan={7} className="p-8 text-center text-slate-400">
                   Memuat data potongan...
                 </td>
               </tr>
@@ -177,6 +181,15 @@ export const PotonganList: React.FC = () => {
                   <td className="p-3.5 text-center font-bold text-slate-500">{p.urutan}</td>
                   <td className="p-3.5 font-mono font-bold text-emerald-700 bg-emerald-50/40">{p.kode}</td>
                   <td className="p-3.5 font-bold text-slate-800 text-sm">{p.nama}</td>
+                  <td className="p-3.5 text-slate-600">
+                    {p.grup ? (
+                      <span className="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200">
+                        {p.grup}
+                      </span>
+                    ) : (
+                      <span className="text-slate-400 italic">-</span>
+                    )}
+                  </td>
                   <td className="p-3.5">
                     <span
                       className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold ${
@@ -209,7 +222,7 @@ export const PotonganList: React.FC = () => {
               ))
             ) : (
               <tr>
-                <td colSpan={6} className="p-8 text-center text-slate-400">
+                <td colSpan={7} className="p-8 text-center text-slate-400">
                   Belum ada data potongan pada kategori ini.
                 </td>
               </tr>
@@ -269,14 +282,26 @@ export const PotonganList: React.FC = () => {
                 </div>
               </div>
 
-              <div>
-                <label className="block font-bold text-slate-700 mb-1">Nomor Urutan Tampil</label>
-                <input
-                  type="number"
-                  value={formData.urutan}
-                  onChange={(e) => setFormData({ ...formData, urutan: Number(e.target.value) })}
-                  className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                />
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Nomor Urutan Tampil</label>
+                  <input
+                    type="number"
+                    value={formData.urutan}
+                    onChange={(e) => setFormData({ ...formData, urutan: Number(e.target.value) })}
+                    className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Kelompok Slip (Opsional)</label>
+                  <input
+                    type="text"
+                    value={formData.grup}
+                    onChange={(e) => setFormData({ ...formData, grup: e.target.value })}
+                    placeholder="Mis: MILITER DAN PNS / PERSIT"
+                    className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  />
+                </div>
               </div>
 
               <div>

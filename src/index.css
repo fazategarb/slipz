@@ -8,8 +8,14 @@
 
 /* Utility cetak resmi A4/A5 */
 @media print {
+  @page {
+    margin: 10mm;
+  }
+
   body {
-    background: transparent !important;
+    background: #ffffff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 
   .no-print {
@@ -18,7 +24,13 @@
 
   .print-page {
     page-break-after: always;
-    margin: 0;
-    padding: 1.5cm;
+    break-after: page;
+    margin: 0 auto;
+    padding: 0;
+  }
+
+  .print-page:last-child {
+    page-break-after: auto;
+    break-after: auto;
   }
 }
