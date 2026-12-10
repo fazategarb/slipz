@@ -1,140 +1,187 @@
 import React from 'react';
 import type { RekapGabunganData } from '../../types';
+import { formatSlipAccounting, getBulanTitle, getBulanUpper } from '../../utils/slipFormat';
 
 interface RekapGabunganPrintProps {
   data: RekapGabunganData;
 }
 
 export const RekapGabunganPrint: React.FC<RekapGabunganPrintProps> = ({ data }) => {
-  const formatRupiah = (val: number) => {
-    return new Intl.NumberFormat('id-ID', {
-      style: 'currency',
-      currency: 'IDR',
-      maximumFractionDigits: 0,
-    }).format(val);
-  };
-
-  const getBulanNama = (bulan: number) => {
-    const namaBulan = [
-      'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-      'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
-    ];
-    return namaBulan[bulan - 1] || '';
-  };
-
   return (
-    <div className="print-page bg-white p-7 max-w-6xl mx-auto border border-slate-300 shadow-sm print:border-none print:shadow-none print:p-0">
-      {/* KOP INSTANSI KEDINASAN */}
-      <div className="border-b-2 border-slate-900 pb-3 mb-4 text-center">
-        <h2 className="text-xs font-bold tracking-wider uppercase text-slate-800">
-          {data.instansi?.namaSatuan || 'SATUAN KERJA KEDINASAN'}
-        </h2>
-        <h1 className="text-sm font-extrabold tracking-wide uppercase text-slate-900 mt-0.5">
-          {data.instansi?.namaInstansi || 'MARKAS BESAR DINAS KEUANGAN'}
-        </h1>
-        <p className="text-[10px] text-slate-600 mt-0.5">
-          {data.instansi?.alamat || 'Jl. Protokol Kedinasan No. 1'}
-          {data.instansi?.telepon ? ` | Telp: ${data.instansi.telepon}` : ''}
-        </p>
-      </div>
+    <div className="print-container">
+      <div className="print-page bg-white text-black max-w-6xl mx-auto border border-slate-300 shadow-sm p-6 print:border-none print:shadow-none print:p-0 print:max-w-none font-sans">
+        <div className="border border-black px-4 py-4 text-[10px] leading-[1.3]">
+          {/* KOP KIRI ATAS */}
+          <div className="mb-2.5">
+            <div className="inline-block text-center border-b border-black pb-0.5 px-1">
+              <div className="uppercase tracking-wide font-normal text-[10px]">
+                {data.instansi?.namaSatuan || 'INFORMASI DAN PENGOLAHAN DATA'}
+              </div>
+              <div className="uppercase tracking-wide font-normal text-[10px]">
+                {data.instansi?.namaInstansi || 'JURU BAYAR'}
+              </div>
+            </div>
+          </div>
 
-      {/* JUDUL REKAPITULASI */}
-      <div className="text-center my-3">
-        <h3 className="text-sm font-black tracking-wider uppercase underline">
-          DAFTAR REKAPITULASI PENGGAJIAN GABUNGAN (GAJI DAN TUNJANGAN KINERJA)
-        </h3>
-        <p className="text-[11px] font-semibold uppercase text-slate-700 mt-0.5">
-          PERIODE: {getBulanNama(data.periode.bulan)} {data.periode.tahun}
-        </p>
-      </div>
+          {/* JUDUL REKAPITULASI */}
+          <div className="text-center my-2">
+            <div className="font-bold text-[11.5px] tracking-wide uppercase">
+              DAFTAR REKAPITULASI PENGGAJIAN GABUNGAN (GAJI &amp; TUNJANGAN KINERJA)
+            </div>
+            <div className="text-[10px] uppercase mt-0.5">
+              PEMBAYARAN BULAN: {getBulanUpper(data.periode.bulan)} {data.periode.tahun}
+            </div>
+          </div>
 
-      {/* TABEL REKAPITULASI MATRIX */}
-      <div className="overflow-x-auto my-4 border border-slate-300 rounded">
-        <table className="w-full text-left border-collapse text-[10px]">
-          <thead>
-            <tr className="bg-slate-800 text-white border-b border-slate-300 text-center">
-              <th rowSpan={2} className="p-2 border-r border-slate-600 w-8">No</th>
-              <th rowSpan={2} className="p-2 border-r border-slate-600 w-20">NRP/NIP</th>
-              <th rowSpan={2} className="p-2 border-r border-slate-600">Nama Personel</th>
-              <th rowSpan={2} className="p-2 border-r border-slate-600 w-20">Pangkat</th>
-              <th rowSpan={2} className="p-2 border-r border-slate-600 w-24">No. Rekening</th>
-              <th colSpan={3} className="p-1.5 border-r border-slate-600 bg-slate-700 font-bold">GAJI INDUK</th>
-              <th colSpan={3} className="p-1.5 border-r border-slate-600 bg-teal-800 font-bold">TUNJANGAN KINERJA</th>
-              <th rowSpan={2} className="p-2 bg-slate-900 font-black">TOTAL BERSIH (Rp)</th>
-            </tr>
-            <tr className="bg-slate-100 text-slate-800 border-b border-slate-300 text-center font-bold text-[9px]">
-              <th className="p-1.5 border-r border-slate-300">Kotor</th>
-              <th className="p-1.5 border-r border-slate-300 text-rose-700">Potongan</th>
-              <th className="p-1.5 border-r border-slate-300 text-emerald-800">Bersih</th>
-              <th className="p-1.5 border-r border-slate-300">Kotor</th>
-              <th className="p-1.5 border-r border-slate-300 text-rose-700">Potongan</th>
-              <th className="p-1.5 border-r border-slate-300 text-teal-800">Bersih</th>
-            </tr>
-          </thead>
-          <tbody>
-            {data.rows.map((row, idx) => (
-              <tr key={row.personelId || idx} className="border-b border-slate-200 hover:bg-slate-50">
-                <td className="p-1.5 text-center border-r border-slate-200">{idx + 1}</td>
-                <td className="p-1.5 font-mono text-center border-r border-slate-200">{row.nrp}</td>
-                <td className="p-1.5 font-semibold text-slate-900 border-r border-slate-200">{row.nama}</td>
-                <td className="p-1.5 border-r border-slate-200">{row.pangkat}</td>
-                <td className="p-1.5 font-mono text-center border-r border-slate-200">{row.noRekening}</td>
-                <td className="p-1.5 text-right font-mono border-r border-slate-200">{formatRupiah(row.gajiKotor)}</td>
-                <td className="p-1.5 text-right font-mono text-rose-600 border-r border-slate-200">{formatRupiah(row.potonganGaji)}</td>
-                <td className="p-1.5 text-right font-mono font-semibold text-emerald-700 border-r border-slate-200">{formatRupiah(row.gajiBersih)}</td>
-                <td className="p-1.5 text-right font-mono border-r border-slate-200">{formatRupiah(row.tunkinKotor)}</td>
-                <td className="p-1.5 text-right font-mono text-rose-600 border-r border-slate-200">{formatRupiah(row.potonganTunkin)}</td>
-                <td className="p-1.5 text-right font-mono font-semibold text-teal-700 border-r border-slate-200">{formatRupiah(row.tunkinBersih)}</td>
-                <td className="p-1.5 text-right font-mono font-black text-slate-900 bg-slate-50">{formatRupiah(row.totalBersih)}</td>
-              </tr>
-            ))}
-          </tbody>
-          <tfoot>
-            <tr className="bg-slate-100 font-bold border-t-2 border-slate-900 text-slate-900">
-              <td colSpan={5} className="p-2 text-center uppercase tracking-wider">
-                JUMLAH TOTAL ({data.summary.totalPersonel} Personel)
-              </td>
-              <td className="p-2 text-right font-mono">{formatRupiah(data.summary.totalGajiKotor)}</td>
-              <td className="p-2 text-right font-mono text-rose-600">{formatRupiah(data.summary.totalPotonganGaji)}</td>
-              <td className="p-2 text-right font-mono text-emerald-700">{formatRupiah(data.summary.totalGajiBersih)}</td>
-              <td className="p-2 text-right font-mono">{formatRupiah(data.summary.totalTunkinKotor)}</td>
-              <td className="p-2 text-right font-mono text-rose-600">{formatRupiah(data.summary.totalPotonganTunkin)}</td>
-              <td className="p-2 text-right font-mono text-teal-700">{formatRupiah(data.summary.totalTunkinBersih)}</td>
-              <td className="p-2 text-right font-mono font-black text-slate-900 bg-slate-200">
-                {formatRupiah(data.summary.grandTotalBersih)}
-              </td>
-            </tr>
-          </tfoot>
-        </table>
-      </div>
+          {/* GARIS PEMBATAS GANDA */}
+          <div className="border-t-[1.5px] border-b-[1.5px] border-black h-[4px] my-2" />
 
-      {/* TERBILANG BOX */}
-      <div className="p-2.5 bg-slate-50 border border-slate-300 rounded text-[11px] mb-4">
-        <span className="font-bold text-slate-700">Terbilang Total Bersih: </span>
-        <span className="italic font-semibold text-slate-900"># {data.summary.terbilangGrandTotal} #</span>
-      </div>
+          {/* TABEL MATRIX KLASIK BERBINGKAI HITAM */}
+          <div className="overflow-x-auto print:overflow-visible my-3">
+            <table className="w-full text-left border-collapse text-[9px] border border-black">
+              <thead>
+                <tr className="border-b border-black text-center font-bold uppercase">
+                  <th rowSpan={2} className="p-1.5 border border-black w-7">
+                    NO
+                  </th>
+                  <th rowSpan={2} className="p-1.5 border border-black w-20">
+                    NRP/NIP
+                  </th>
+                  <th rowSpan={2} className="p-1.5 border border-black">
+                    NAMA PERSONEL
+                  </th>
+                  <th rowSpan={2} className="p-1.5 border border-black w-16">
+                    PANGKAT
+                  </th>
+                  <th rowSpan={2} className="p-1.5 border border-black w-24">
+                    NO. REK
+                  </th>
+                  <th colSpan={3} className="p-1 border border-black">
+                    GAJI INDUK (Rp)
+                  </th>
+                  <th colSpan={3} className="p-1 border border-black">
+                    TUNJANGAN KINERJA (Rp)
+                  </th>
+                  <th rowSpan={2} className="p-1.5 border border-black font-bold">
+                    TOTAL BERSIH (Rp)
+                  </th>
+                </tr>
+                <tr className="border-b-2 border-black text-center font-bold text-[8.5px] uppercase">
+                  <th className="p-1 border border-black">KOTOR</th>
+                  <th className="p-1 border border-black">POTONGAN</th>
+                  <th className="p-1 border border-black">BERSIH</th>
+                  <th className="p-1 border border-black">KOTOR</th>
+                  <th className="p-1 border border-black">POTONGAN</th>
+                  <th className="p-1 border border-black">BERSIH</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.rows.map((row, idx) => (
+                  <tr key={row.personelId || idx} className="border-b border-black">
+                    <td className="px-1.5 py-1 text-center border border-black tabular-nums">
+                      {idx + 1}
+                    </td>
+                    <td className="px-1.5 py-1 text-center border border-black tabular-nums">
+                      {row.nrp}
+                    </td>
+                    <td className="px-1.5 py-1 uppercase border border-black">{row.nama}</td>
+                    <td className="px-1.5 py-1 text-center uppercase border border-black">
+                      {row.pangkat}
+                    </td>
+                    <td className="px-1.5 py-1 text-center border border-black tabular-nums">
+                      {row.noRekening || '-'}
+                    </td>
+                    <td className="px-1.5 py-1 text-right border border-black tabular-nums">
+                      {formatSlipAccounting(row.gajiKotor)}
+                    </td>
+                    <td className="px-1.5 py-1 text-right border border-black tabular-nums">
+                      {formatSlipAccounting(row.potonganGaji)}
+                    </td>
+                    <td className="px-1.5 py-1 text-right border border-black tabular-nums font-semibold">
+                      {formatSlipAccounting(row.gajiBersih)}
+                    </td>
+                    <td className="px-1.5 py-1 text-right border border-black tabular-nums">
+                      {formatSlipAccounting(row.tunkinKotor)}
+                    </td>
+                    <td className="px-1.5 py-1 text-right border border-black tabular-nums">
+                      {formatSlipAccounting(row.potonganTunkin)}
+                    </td>
+                    <td className="px-1.5 py-1 text-right border border-black tabular-nums font-semibold">
+                      {formatSlipAccounting(row.tunkinBersih)}
+                    </td>
+                    <td className="px-1.5 py-1 text-right border border-black tabular-nums font-bold">
+                      {formatSlipAccounting(row.totalBersih)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot>
+                <tr className="font-bold border-t-2 border-black">
+                  <td
+                    colSpan={5}
+                    className="px-2 py-1.5 text-center uppercase tracking-wider border border-black"
+                  >
+                    * JUMLAH TOTAL ({data.summary.totalPersonel} PERSONEL)
+                  </td>
+                  <td className="px-1.5 py-1.5 text-right border border-black tabular-nums">
+                    {formatSlipAccounting(data.summary.totalGajiKotor)}
+                  </td>
+                  <td className="px-1.5 py-1.5 text-right border border-black tabular-nums">
+                    {formatSlipAccounting(data.summary.totalPotonganGaji)}
+                  </td>
+                  <td className="px-1.5 py-1.5 text-right border border-black tabular-nums">
+                    {formatSlipAccounting(data.summary.totalGajiBersih)}
+                  </td>
+                  <td className="px-1.5 py-1.5 text-right border border-black tabular-nums">
+                    {formatSlipAccounting(data.summary.totalTunkinKotor)}
+                  </td>
+                  <td className="px-1.5 py-1.5 text-right border border-black tabular-nums">
+                    {formatSlipAccounting(data.summary.totalPotonganTunkin)}
+                  </td>
+                  <td className="px-1.5 py-1.5 text-right border border-black tabular-nums">
+                    {formatSlipAccounting(data.summary.totalTunkinBersih)}
+                  </td>
+                  <td className="px-1.5 py-1.5 text-right border border-black border-b-[3px] border-double border-black tabular-nums">
+                    {formatSlipAccounting(data.summary.grandTotalBersih)}
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
 
-      {/* TANDA TANGAN BENDAHARA */}
-      <div className="flex justify-between items-end text-xs pt-2">
-        <div className="text-[10px] text-slate-400">
-          <p>Dicetak melalui Sistem Slipz</p>
-          <p>Waktu Cetak: {new Date().toLocaleDateString('id-ID', { dateStyle: 'long' })}</p>
-        </div>
+          {/* TERBILANG BOX */}
+          <div className="border-b border-black pb-1.5 text-[10px] mb-3">
+            <span className="uppercase">TERBILANG TOTAL BERSIH: </span>
+            <span className="italic font-semibold"># {data.summary.terbilangGrandTotal} #</span>
+          </div>
 
-        <div className="text-center w-56">
-          <p className="text-slate-700 text-[11px]">
-            {data.instansi?.kotaTtd || 'Jakarta'}, {new Date().toLocaleDateString('id-ID', { dateStyle: 'long' })}
-          </p>
-          <p className="text-slate-800 font-bold uppercase text-[11px] mt-0.5">
-            {data.instansi?.jabatanBendahara || 'Bendahara Pengeluaran'}
-          </p>
-          <div className="h-14"></div>
-          <p className="font-extrabold text-slate-900 underline text-xs">
-            {data.instansi?.namaBendahara || 'Nama Bendahara'}
-          </p>
-          <p className="text-slate-600 text-[10px]">
-            {data.instansi?.pangkatBendahara || 'Pangkat'} NRP {data.instansi?.nrpBendahara || '-'}
-          </p>
+          {/* BLOK TANDA TANGAN JURU BAYAR */}
+          <div className="flex justify-end mt-4">
+            <div className="w-60 text-center text-[10.5px] leading-[1.3]">
+              <p>
+                {data.instansi?.kotaTtd || 'Semarang'}, 01 {getBulanTitle(data.periode.bulan)}{' '}
+                {data.periode.tahun}
+              </p>
+              <p>{data.instansi?.jabatanBendahara || 'Juru Bayar'}</p>
+
+              {data.instansi?.ttdUrl ? (
+                <div className="h-14 flex items-center justify-center my-0.5">
+                  <img
+                    src={data.instansi.ttdUrl}
+                    alt="Tanda Tangan Juru Bayar"
+                    className="max-h-14 max-w-[160px] object-contain"
+                  />
+                </div>
+              ) : (
+                <div className="h-14" />
+              )}
+
+              <p>{data.instansi?.namaBendahara || 'BENDAHARA'}</p>
+              <p>
+                {data.instansi?.pangkatBendahara || ''} NRP {data.instansi?.nrpBendahara || '-'}
+              </p>
+            </div>
+          </div>
         </div>
       </div>
     </div>

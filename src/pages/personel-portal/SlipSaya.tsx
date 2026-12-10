@@ -88,7 +88,7 @@ export const SlipSaya: React.FC = () => {
         </div>
       </div>
 
-      <div className="bg-slate-200/60 p-4 rounded-2xl print:bg-transparent print:p-0">
+      <div className="bg-slate-200/60 p-4 rounded-2xl print:bg-transparent print:p-0 print:overflow-visible">
         {isLoading ? (
           <div className="p-12 text-center text-slate-500 bg-white rounded-xl">
             Memuat slip penghasilan Anda...

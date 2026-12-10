@@ -76,3 +76,14 @@ export const groupPotonganWithNumbers = (
 
   return sections;
 };
+
+/**
+ * Memecah daftar item menjadi grup per N item (misal 4 slip per halaman A4 Portrait).
+ */
+export const chunkItems = <T>(items: T[], chunkSize: number): T[][] => {
+  const chunks: T[][] = [];
+  for (let i = 0; i < items.length; i += chunkSize) {
+    chunks.push(items.slice(i, i + chunkSize));
+  }
+  return chunks;
+};

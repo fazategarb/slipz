@@ -6,13 +6,14 @@ import { potonganApi } from '../../api/potongan.api';
 import { personelApi } from '../../api/personel.api';
 import { ExcelUploadModal } from '../../components/excel/ExcelUploadModal';
 import { confirmDestructive, showSuccess, showError, showToast } from '../../utils/alert';
-import { Download, Upload, Plus, Trash2, Search, X } from 'lucide-react';
+import { Download, Upload, Plus, Trash2, Search, X, Edit } from 'lucide-react';
 
 export const TunkinManagement: React.FC = () => {
   const [selectedPeriodeId, setSelectedPeriodeId] = useState<string>('');
   const [search, setSearch] = useState<string>('');
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [isManualModalOpen, setIsManualModalOpen] = useState(false);
+  const [isEditMode, setIsEditMode] = useState(false);
 
   const [manualPersonelId, setManualPersonelId] = useState('');
   const [manualTunkinKotor, setManualTunkinKotor] = useState(0);
@@ -64,6 +65,7 @@ export const TunkinManagement: React.FC = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['tunkin-records', selectedPeriodeId] });
       setIsManualModalOpen(false);
+      setIsEditMode(false);
       setManualPersonelId('');
       setManualTunkinKotor(0);
       setManualPotongan({});
@@ -73,6 +75,26 @@ export const TunkinManagement: React.FC = () => {
       showError('Gagal Menyimpan Data', err.response?.data?.message || 'Gagal menyimpan data tunkin');
     },
   });
+
+  const handleOpenManual = () => {
+    setIsEditMode(false);
+    setManualPersonelId('');
+    setManualTunkinKotor(0);
+    setManualPotongan({});
+    setIsManualModalOpen(true);
+  };
+
+  const handleEditRow = (r: any) => {
+    setIsEditMode(true);
+    setManualPersonelId(r.personelId);
+    setManualTunkinKotor(Number(r.tunkinKotor) || 0);
+    const potMap: Record<string, number> = {};
+    (r.potongan || []).forEach((p: any) => {
+      potMap[p.masterPotonganId] = Number(p.nominal) || 0;
+    });
+    setManualPotongan(potMap);
+    setIsManualModalOpen(true);
+  };
 
   const handleDeleteRow = async (r: any) => {
     const confirmed = await confirmDestructive({
@@ -177,7 +199,7 @@ export const TunkinManagement: React.FC = () => {
           </button>
 
           <button
-            onClick={() => setIsManualModalOpen(true)}
+            onClick={handleOpenManual}
             className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
           >
             <Plus className="h-4 w-4" />
@@ -239,7 +261,14 @@ export const TunkinManagement: React.FC = () => {
                         )}
                       </div>
                     </td>
-                    <td className="p-3.5 text-right">
+                    <td className="p-3.5 text-right space-x-1 whitespace-nowrap">
+                      <button
+                        onClick={() => handleEditRow(r)}
+                        className="p-1.5 text-slate-400 hover:text-teal-700 hover:bg-teal-50 rounded-lg transition-colors cursor-pointer"
+                        title="Edit Potongan Tunkin"
+                      >
+                        <Edit className="h-4 w-4" />
+                      </button>
                       <button
                         onClick={() => handleDeleteRow(r)}
                         className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
@@ -279,7 +308,9 @@ export const TunkinManagement: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden p-6 text-xs space-y-4">
             <div className="flex justify-between items-center border-b border-slate-200 pb-3">
-              <h3 className="font-bold text-slate-800 text-sm">Input Manual Potongan Tunkin</h3>
+              <h3 className="font-bold text-slate-800 text-sm">
+                {isEditMode ? 'Edit Potongan Tunkin Personel' : 'Input Manual Potongan Tunkin'}
+              </h3>
               <button onClick={() => setIsManualModalOpen(false)} className="text-slate-400 hover:text-slate-600">
                 <X className="h-5 w-5" />
               </button>
@@ -289,8 +320,9 @@ export const TunkinManagement: React.FC = () => {
               <label className="block font-bold text-slate-700 mb-1">Pilih Personel *</label>
               <select
                 value={manualPersonelId}
+                disabled={isEditMode}
                 onChange={(e) => setManualPersonelId(e.target.value)}
-                className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500"
+                className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 disabled:opacity-70 disabled:cursor-not-allowed"
               >
                 <option value="">-- Pilih Personel --</option>
                 {personels?.data?.map((p) => (

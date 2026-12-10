@@ -110,7 +110,7 @@ export const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children })
   );
 
   return (
-    <div className="flex min-h-screen bg-slate-50 font-sans">
+    <div className="flex min-h-screen bg-slate-50 font-sans print:block print:min-h-0 print:h-auto print:bg-white print:overflow-visible">
       {/* Sidebar Nav (Disembunyikan saat cetak) - 60% White Primary */}
       <aside className="no-print w-64 bg-white text-slate-700 flex flex-col shrink-0 border-r border-slate-200/90 shadow-xs">
         {/* App Brand Header */}
@@ -178,7 +178,7 @@ export const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children })
       </aside>
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex-1 flex flex-col min-w-0 print:block print:overflow-visible">
         {/* Top Navbar Header (Disembunyikan saat cetak) */}
         <header className="no-print h-16 bg-white border-b border-slate-200 px-6 flex items-center justify-between shadow-xs">
           <div className="flex items-center gap-2">
@@ -201,7 +201,9 @@ export const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children })
         </header>
 
         {/* Page Content */}
-        <main className="flex-1 p-6 overflow-y-auto bg-slate-50/60">{children}</main>
+        <main className="flex-1 p-6 overflow-y-auto bg-slate-50/60 print:p-0 print:overflow-visible print:h-auto print:bg-white print:block">
+          {children}
+        </main>
       </div>
     </div>
   );

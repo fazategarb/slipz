@@ -6,14 +6,22 @@
   }
 }
 
-/* Utility cetak resmi A4/A5 */
+/* Utility cetak resmi A4 Portrait & bebas scrollbar */
 @media print {
   @page {
-    margin: 10mm;
+    size: A4 portrait;
+    margin: 8mm;
   }
 
-  body {
+  html,
+  body,
+  #root {
     background: #ffffff !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
@@ -22,11 +30,34 @@
     display: none !important;
   }
 
+  .print-container {
+    overflow: visible !important;
+  }
+
   .print-page {
     page-break-after: always;
     break-after: page;
-    margin: 0 auto;
-    padding: 0;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  .print-page-avoid {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  table {
+    page-break-inside: auto;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  tr {
+    page-break-inside: avoid;
+    break-inside: avoid;
   }
 
   .print-page:last-child {
